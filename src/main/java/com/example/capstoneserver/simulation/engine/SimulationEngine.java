@@ -19,11 +19,14 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
 /**
- * 월별 계산 (구현 명세서 5장 + 세금 모듈). 파이썬 기준 구현 kernel.py v1.7, engine.js와 같은 순서·같은 수식이다.
+ * 월별 계산 (구현 명세서 5장 + 세금 모듈 + v1.8 현실 반영). 파이썬 기준 구현 kernel.py v1.8, engine.js와 같은 순서·같은 수식이다.
  * 순서를 바꾸면 결과가 달라지고 정답 파일(golden.json)과 어긋난다.
  *
  * 세금 모듈: 매년 2월 연말정산 환급, 주택청약·연금저축 계좌, 해지할 때의 이자소득세·추징·기타소득세.
  * 세전 연봉·월세·청약·연금저축이 모두 없으면 세금 계산을 건너뛰고 v1.6과 같은 결과를 낸다.
+ *
+ * v1.8: 금리 경로(금통위 결정 + 예금 가산), 회사 규모별 연봉 상승, 그해 국민연금 요율·세법으로 실수령액, 월세 2년 계약 단위.
+ * params의 각 항목이 없거나 on=false면 v1.7과 같은 결과를 낸다 (정답 파일 golden_v17.json으로 확인).
  *
  * 상태가 없는 순수 함수이고 경로끼리 영향이 없어 경로 단위로 병렬 처리한다.
  * 각 경로는 결과 배열의 자기 칸에만 쓴다.
@@ -44,12 +47,13 @@ public class SimulationEngine {
         int[] firstBrk = new int[n];
         double[] matchPaid = new double[n];
         double[][] tax = new double[TaxItem.values().length][n];
+        double[] ratePath = collect && params.stats().ratesOn() ? new double[n * t] : null;
 
         IntStream.range(0, n).parallel().forEach(p -> runPath(pr, params, noise.noise(p, t), p, t, bufferFirst, setup,
-                pre.loanPay(), pre.events(), saved, flags, firstBrk, matchPaid, tax, null));
+                pre.loanPay(), pre.events(), saved, flags, firstBrk, matchPaid, tax, ratePath, null));
 
         return new EngineResult(saved, flags, firstBrk, matchPaid, tax,
-                new Allocation(setup.a1(), setup.hm(), setup.pm()), pre.eligible(), n, t);
+                new Allocation(setup.a1(), setup.hm(), setup.pm()), pre.eligible(), n, t, ratePath);
     }
 
     /**
@@ -63,7 +67,7 @@ public class SimulationEngine {
         double[][] tax = new double[TaxItem.values().length][n];
         PathTrace.Recorder rec = new PathTrace.Recorder();
         runPath(pr, params, noise.noise(path, t), path, t, bufferFirst, pre.setup(), pre.loanPay(), pre.events(),
-                null, flags, new int[n], new double[n], tax, rec);
+                null, flags, new int[n], new double[n], tax, null, rec);
         return new PathTrace(path, List.copyOf(rec.months));
     }
 
@@ -116,7 +120,7 @@ public class SimulationEngine {
     private void runPath(EngineProfile pr, EngineParams params, PathNoise nz, int p, int bigT, double bufferFirst,
                          Setup su, double[] loanPay, List<EngineEvent> events,
                          double[] saved, byte[][] flags, int[] firstBrk, double[] matchPaid, double[][] tax,
-                         PathTrace.Recorder rec) {
+                         double[] ratePath, PathTrace.Recorder rec) {
         Stats st = params.stats();
         Policy pol = params.policy();
         General gen = params.general();
@@ -149,6 +153,34 @@ public class SimulationEngine {
         double rP = pol.rate() / 12;
         double rG = gRate / 12;
         double uiAmt = Math.min(Math.max(ui.replace() * net0 * ui.grossOverNet(), ui.floor()), ui.cap());
+
+        // v1.8 설정 (항목이 없거나 꺼져 있으면 v1.7 계산)
+        var rt = st.rates();
+        boolean ratesOn = st.ratesOn();
+        String fs = pr.firmSize();
+        boolean firmApplies = st.firmOn() && ("SME".equals(fs) || "LARGE".equals(fs));
+        double fAdj = firmApplies ? ("SME".equals(fs) ? st.firm().sme() : st.firm().large()).muAdj() : 0.0;
+        double fMult = firmApplies ? ("SME".equals(fs) ? st.firm().sme() : st.firm().large()).premMult() : 1.0;
+        boolean netOn = st.netOn();
+        int startY = pr.startYear() != null ? pr.startYear() : (netOn ? st.netcalc().startYear() : 2026);
+        double g0w = su.grossY() * 1e4;
+        double ratio0 = netOn ? (g0w > 0 ? YearEndTax.takeHome(params.insurance(), g0w, YearEndTax.npsRate(startY), 1.0) / g0w : 1.0) : 1.0;
+        var rn = st.rent();
+        boolean rentOn = st.rentOn() && pr.rent() > 0;
+        double rent0 = rentOn ? Math.min(pr.rent(), pr.fixed()) : pr.rent();
+        double pmRent = rentOn ? StrictMath.pow(1 + rn.premiumY(), 1.0 / 12) - 1 : 0;
+        int nextRenew = pr.rentLeftM() != null ? pr.rentLeftM() : (rn != null ? rn.termM() : 24);
+        double rentCur = rent0;
+        double rentMk = 1;
+        int rentN = 0;
+        double bR = ratesOn ? rt.b0() : 0;
+        int dirR = ratesOn ? rt.dir0() : 0;
+        double sR = ratesOn ? rt.x0() - rt.b0() : 0;
+        double xR = ratesOn ? rt.x0() : 0;
+        double rNowG = gRate;
+        double rGLock = gRate;
+        double rLt = rL;
+        double rOdt = rOd;
 
         // 상태 변수 (명세서 5.2)
         double cash = pr.cash0();
@@ -224,7 +256,7 @@ public class SimulationEngine {
                 if (t > 0) {
                     double sum2 = 0;
                     for (int j = t - 12; j < t; j++) sum2 += nz.z1()[j];
-                    double growth = wg.macroMu() + wg.expPrem()[bracket(wg.expEdges(), expNow - 1)]
+                    double growth = wg.macroMu() + fAdj + wg.expPrem()[bracket(wg.expEdges(), expNow - 1)] * fMult
                             + sig * (rho * (sum2 / Math.sqrt(12)) + Math.sqrt(1 - rho * rho) * nz.z2()[t / 12 - 1]);
                     base *= 1 + growth;
                 }
@@ -246,7 +278,10 @@ public class SimulationEngine {
                     double[] a = prevAcc;
                     prevAcc = null;
                     double gross = a[0] * 1e4;
-                    double[] ins = YearEndTax.insurance(params.insurance(), gross, a[1]);
+                    int settledYear = startY + Math.floorDiv(pr.startMonth() - 1 + t, 12) - 1;   // 정산하는 해 (직전 해)
+                    double[] ins = netOn
+                            ? YearEndTax.insurance(params.insurance(), gross, a[1], YearEndTax.npsRate(settledYear), capScale(st, settledYear))
+                            : YearEndTax.insurance(params.insurance(), gross, a[1]);
                     double housingPaid = (prevHousingCancelled ? 0 : a[3]) * 1e4;   // 그해 청약을 깼으면 공제 없음
                     double pensionPaid = a[4] * 1e4;
                     double rentPaid = a[2] * 1e4;
@@ -314,17 +349,50 @@ public class SimulationEngine {
             if (su.taxOn()) {   // 그해 실제 총급여 (일한 달만, 실업급여는 비과세)
                 acc[0] += employed ? su.grossY() / 12 * (net0 > 0 ? (base * incomeMult) / net0 : 0) : 0;
                 acc[1] += employed ? 1 : 0;
-                acc[2] += pr.rent() * cum;
+                acc[2] += rentOn ? rentCur : pr.rent() * cum;
+            }
+            double wageNet = base * incomeMult;
+            if (netOn) {   // 그해 보험료율·세법으로 실수령 비율 다시 계산
+                int yy = startY + Math.floorDiv(pr.startMonth() - 1 + t, 12);
+                double gw = su.grossY() * 1e4 * (net0 > 0 ? wageNet / net0 : 0);
+                double ratio = gw > 0 ? YearEndTax.takeHome(params.insurance(), gw, YearEndTax.npsRate(yy), capScale(st, yy)) / gw : ratio0;
+                wageNet = wageNet * ratio / ratio0;
             }
             double income = employed
-                    ? base * incomeMult
+                    ? wageNet
                     : (uiLeft > 0 ? uiAmt * (uiFirst ? 1 - ui.waitingFrac() : 1) : 0);
-            double salary = base * incomeMult;
+            double salary = wageNet;
             boolean benefit = !employed && uiLeft > 0;
 
-            // 5. 월초 이자 (마이너스·파킹통장). 적금 이자는 납입 뒤
-            od *= 1 + rOd;
-            cash *= 1 + rL;
+            // 5. 월초 이자 (마이너스·파킹통장). 적금 이자는 납입 뒤. v1.8: 이번 달 예금 금리로 통장·마이너스 금리가 바뀐다
+            if (ratesOn) {
+                if (t > 0) {
+                    if (isMeeting(rt.meetMonths(), (pr.startMonth() - 1 + t) % 12 + 1)) {   // 금통위 결정
+                        var lg = rt.logit();
+                        double gap = piPrev - pi.muY();
+                        double eu = StrictMath.exp(lg.aUp() + lg.bUp() * (dirR == 1 ? 1 : 0) + lg.cUp() * (bR - lg.center()) + lg.dUp() * gap);
+                        double ed = StrictMath.exp(lg.aDn() + lg.bDn() * (dirR == -1 ? 1 : 0) + lg.cDn() * (bR - lg.center()) + lg.dDn() * gap);
+                        double pu = eu / (1 + eu + ed);
+                        double pdn = ed / (1 + eu + ed);
+                        double u = nz.uRate()[t];
+                        int d = u < pu ? 1 : (u < pu + pdn ? -1 : 0);
+                        double stepSize = nz.uRsz()[t] < rt.bigShare() ? 2 * rt.step() : rt.step();
+                        bR = Math.min(Math.max(bR + d * stepSize, rt.bFloor()), rt.bCap());
+                        if (d != 0) dirR = d;
+                    }
+                    var sp = rt.spread();
+                    sR = sp.mean() + sp.phi() * (sR - sp.mean()) + sp.sd() * nz.z3()[t];
+                    xR = Math.max(bR + sR, rt.floor());
+                }
+                if (ratePath != null) ratePath[p * bigT + t] = xR;
+                double dx = xR - rt.x0();
+                rLt = Math.max(st.liquid().annualRate() + rt.beta().liquid() * dx, rt.low().liquid()) / 12;
+                rOdt = Math.max(st.overdraft().annualRate() + rt.beta().overdraft() * dx, rt.low().overdraft()) / 12;
+                rNowG = Math.max(gRate + rt.beta().general() * dx, rt.low().general());
+                rPen = Math.max(gen.rate() + rt.beta().general() * dx, rt.low().general()) / 12;   // 연금저축(예금형)도 시장금리 따라감
+            }
+            od *= 1 + rOdt;
+            cash *= 1 + rLt;
 
             // 6. 급전 (금액은 물가 반영)
             double shock = 0;
@@ -339,9 +407,21 @@ public class SimulationEngine {
             }
 
             // 7. 현금 흐름 (실직 중 소비 감소)
-            double lifestyle = spend.raiseShare() * Math.max(base * incomeMult - net0 * cum, 0);
+            double lifestyle = spend.raiseShare() * Math.max((netOn ? wageNet : base * incomeMult) - net0 * cum, 0);
             double cut = employed ? 0 : (uiLeft > 0 ? spend.unempCutUi() : spend.unempCutNoui());
-            double living = ((pr.fixed() + pr.variable() + extraFixed) * cum + lifestyle) * (1 - cut);
+            double living;
+            if (rentOn) {   // 월세는 계약 단위로 바뀌고, 실직해도 줄지 않는다
+                rentMk = rentMk * (1 + mInf) * (1 + pmRent);
+                if (t == nextRenew) {
+                    rentN += 1;
+                    double market = rent0 * rentMk;
+                    rentCur = rentN % 2 == 1 ? Math.min(market, rentCur * (1 + rn.renewCap())) : market;   // 첫 갱신은 5% 상한, 그다음은 새 계약
+                    nextRenew += rn.termM();
+                }
+                living = ((pr.fixed() - rent0 + pr.variable() + extraFixed) * cum + lifestyle) * (1 - cut) + rentCur;
+            } else {
+                living = ((pr.fixed() + pr.variable() + extraFixed) * cum + lifestyle) * (1 - cut);
+            }
             cash = cash + income - living - shock - lump - loanPay[t] - depAdd;
             dep += depAdd;
             if (!Double.isNaN(refund)) cash += refund;
@@ -402,8 +482,10 @@ public class SimulationEngine {
                 p1 += c1 * rP;
                 m1 += mp * rP;
             }
+            if (cg > 0 && ratesOn && gHeld == 0) rGLock = rNowG;   // 일반 적금: 회차를 시작하는 달의 금리로 1년 고정
+            double rGt = ratesOn ? rGLock / 12 : rG;
             if (cg > 0) {
-                g += cg * rG;
+                g += cg * rGt;
                 gHeld += 1;
                 if (gHeld >= 12) {
                     tax[itInterest][p] += (g - cg) * gen.tax();
@@ -586,6 +668,18 @@ public class SimulationEngine {
             }
         }
         return null;
+    }
+
+    private static boolean isMeeting(int[] months, int calendarMonth) {
+        for (int m : months) {
+            if (m == calendarMonth) return true;
+        }
+        return false;
+    }
+
+    /** 국민연금 기준소득월액 상·하한의 2026년 대비 배수 */
+    private static double capScale(Stats st, int year) {
+        return StrictMath.pow(1 + st.netcalc().capGrowth(), Math.max(year - 2026, 0));
     }
 
     /** 해지 시점 가입기간에 해당하는 약정이율 (1개월 이내 0, 1년 미만, 2년 미만, 2년 이상) */

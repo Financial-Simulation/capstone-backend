@@ -41,6 +41,8 @@ public class ParamsRepository {
     /** 계산에 쓰는 값: params.json 위에 한국은행 최신 금리를 덮어쓴 것. 받은 값이 없으면 params.json 그대로 */
     private volatile EngineParams engineParams;
     private volatile JsonNode meta;
+    /** 마지막으로 덮어쓴 한국은행 값 (받은 적 없으면 비어 있음). 결과 화면의 '금리 기준 달'에 쓴다 */
+    private volatile MarketRates marketRates = MarketRates.empty();
 
     public ParamsRepository(JsonMapper jsonMapper) {
         try (InputStream in = new ClassPathResource("params.json").getInputStream()) {
@@ -66,13 +68,27 @@ public class ParamsRepository {
         Stats s = base.stats();
         Stats stats = new Stats(s.inflation(), s.wage(), s.unemp(), s.ui(), s.spend(), s.shock(),
                 rates.overdraft() == null ? s.overdraft() : new EngineParams.Rate(fraction(rates.overdraft())),
-                rates.liquid() == null ? s.liquid() : new EngineParams.Rate(fraction(rates.liquid())));
+                rates.liquid() == null ? s.liquid() : new EngineParams.Rate(fraction(rates.liquid())),
+                pathStart(s, rates), s.firm(), s.netcalc(), s.rent());
         General g = base.general();
         General general = rates.generalSaving() == null ? g
                 : new General(fraction(rates.generalSaving()), g.earlyRatio(), g.tax());
         EngineParams next = new EngineParams(stats, base.policy(), general, base.housing(), base.pension(), base.insurance());
         this.meta = withRatesEntry(baseMeta, next, rates);
+        this.marketRates = rates;
         this.engineParams = next;
+    }
+
+    /**
+     * (v1.8) 금리 경로의 출발점을 한국은행 최신 값으로: 기준금리 b0, 마지막 움직임 dir0, 예금 금리 x0.
+     * 둘 중 하나라도 못 받았으면 params.json 값 그대로 (b0와 x0는 같은 때 값이어야 가산이 맞는다).
+     * 상품 금리(통장·적금·마이너스)는 위에서 받은 값 그대로이고, 경로에서는 '예금 금리가 x0에서 움직인 만큼 × beta'로 따라 움직인다.
+     */
+    private static EngineParams.Rates pathStart(Stats s, MarketRates rates) {
+        EngineParams.Rates r = s.rates();
+        if (r == null || !r.on() || rates.base() == null || rates.deposit() == null) return r;
+        int dir = rates.baseDirection() != null ? rates.baseDirection() : r.dir0();
+        return r.withNow(fraction(rates.base()), dir, fraction(rates.deposit()));
     }
 
     /** 연 % → 연 소수 (3.08 → 0.0308) */

@@ -34,6 +34,21 @@ class EcosClientTest {
     }
 
     @Test
+    void 기준금리가_마지막으로_움직인_방향을_찾는다() {
+        List<MarketRates.Rate> up = List.of(r("3.00", "2026-10"), r("2.50", "2026-06"), r("2.75", "2026-07"), r("3.00", "2026-08"));
+        List<MarketRates.Rate> down = List.of(r("2.75", "2025-02"), r("2.50", "2025-05"), r("2.50", "2025-12"));
+        List<MarketRates.Rate> flat = List.of(r("2.50", "2025-06"), r("2.50", "2025-07"));
+
+        assertThat(EcosClient.lastMove(up)).isEqualTo(java.util.Optional.of(1));
+        assertThat(EcosClient.lastMove(down)).isEqualTo(java.util.Optional.of(-1));
+        assertThat(EcosClient.lastMove(flat).isPresent()).isFalse();
+    }
+
+    private static MarketRates.Rate r(String value, String month) {
+        return new MarketRates.Rate(new BigDecimal(value), month);
+    }
+
+    @Test
     void 자료가_없으면_빈_목록() {
         String none = "{\"RESULT\":{\"CODE\":\"INFO-200\",\"MESSAGE\":\"해당하는 데이터가 없습니다.\"}}";
 

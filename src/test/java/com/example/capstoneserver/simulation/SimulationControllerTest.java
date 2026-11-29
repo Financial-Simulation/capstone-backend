@@ -38,10 +38,10 @@ class SimulationControllerTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.code").value("COMMON200"))
                 .andExpect(jsonPath("$.result.seed").value(20261007))
-                .andExpect(jsonPath("$.result.modelVersion").value("1.7"))
-                .andExpect(jsonPath("$.result.goal.probability").value(58.0))
+                .andExpect(jsonPath("$.result.modelVersion").value("1.8"))
+                .andExpect(jsonPath("$.result.goal.probability").value(53.0))
                 .andExpect(jsonPath("$.result.goal.targetDate").value("2031-11"))
-                .andExpect(jsonPath("$.result.deterministic.atGoal").value(44396264))
+                .andExpect(jsonPath("$.result.deterministic.atGoal").value(42029368))
                 .andExpect(jsonPath("$.result.bands.length()").value(121))
                 .andExpect(jsonPath("$.result.warnings[0].code").value("WARN_MONTHLY_SHORTFALL"));
     }
@@ -66,8 +66,8 @@ class SimulationControllerTest {
         mockMvc.perform(post("/api/simulate/preview").contentType(MediaType.APPLICATION_JSON)
                         .content("{\"input\":" + s1 + ",\"adjustments\":{\"monthlyVariableExpense\":850000}}"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.result.adjusted.probability").value(70.5))
-                .andExpect(jsonPath("$.result.significance.z").value(16.86))
+                .andExpect(jsonPath("$.result.adjusted.probability").value(67.8))
+                .andExpect(jsonPath("$.result.significance.z").value(18.67))
                 .andExpect(jsonPath("$.result.changes[0].field").value("monthlyVariableExpense"));
     }
 
@@ -91,7 +91,7 @@ class SimulationControllerTest {
                 .andExpect(jsonPath("$.result.plans[0].isBase").value(true))
                 .andExpect(jsonPath("$.result.plans[0].z").isEmpty())
                 .andExpect(jsonPath("$.result.plans[1].isBase").value(false))
-                .andExpect(jsonPath("$.result.plans[1].diffFromBase").value(12.5));
+                .andExpect(jsonPath("$.result.plans[1].diffFromBase").value(14.9));
     }
 
     @Test
@@ -123,7 +123,7 @@ class SimulationControllerTest {
         assertThat(status).isEqualTo("DONE");
 
         mockMvc.perform(get("/api/robust/" + jobId))
-                .andExpect(jsonPath("$.result.probability.median").value(66.4))
+                .andExpect(jsonPath("$.result.probability.median").value(61.8))
                 .andExpect(jsonPath("$.result.progress").value(100));
     }
 
@@ -133,7 +133,7 @@ class SimulationControllerTest {
                         .content("{\"input\":" + s1 + "}"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.result.current.allocation.policyMonthly").value(500000))
-                .andExpect(jsonPath("$.result.bestProbability.probability").value(58.9))
+                .andExpect(jsonPath("$.result.bestProbability.probability").value(54.3))
                 .andExpect(jsonPath("$.result.bestBenefit.allocation").exists());
     }
 
@@ -142,8 +142,8 @@ class SimulationControllerTest {
         mockMvc.perform(post("/api/reports").contentType(MediaType.APPLICATION_JSON)
                         .content("{\"input\":" + s1 + "}"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.result.goal.probability").value(58.0))
-                .andExpect(jsonPath("$.result.tax.interestTax").value(46625))
+                .andExpect(jsonPath("$.result.goal.probability").value(53.0))
+                .andExpect(jsonPath("$.result.tax.interestTax").value(47872))
                 .andExpect(jsonPath("$.result.levers.length()").value(3))
                 .andExpect(jsonPath("$.result.comparison.length()").value(0));
     }
@@ -159,7 +159,7 @@ class SimulationControllerTest {
     void meta는_파라미터_근거를_돌려준다() throws Exception {
         mockMvc.perform(get("/api/meta"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.result.modelVersion").value("1.7"))
+                .andExpect(jsonPath("$.result.modelVersion").value("1.8"))
                 .andExpect(jsonPath("$.result.defaultSeed").value(20261007))
                 .andExpect(jsonPath("$.result.parameters[0].grade").exists())
                 // ECOS 키가 없는 테스트에서는 코드 기본값

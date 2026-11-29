@@ -77,7 +77,9 @@ public record SimulationInput(
 
             EmploymentType employmentType,
 
-            Boolean homelessHouseholder      // 무주택 세대주 (선택, 기본 예). 청약 소득공제·월세 세액공제·주택드림 비과세 조건
+            Boolean homelessHouseholder,     // 무주택 세대주 (선택, 기본 예). 청약 소득공제·월세 세액공제·주택드림 비과세 조건
+
+            FirmSize firmSize                // 회사 규모 (선택, v1.8). 비우면 전체 평균 연봉 상승률
     ) {
         public Person {
             if (employmentType == null) employmentType = EmploymentType.REGULAR;
@@ -86,6 +88,9 @@ public record SimulationInput(
     }
 
     public enum EmploymentType { REGULAR, CONTRACT }
+
+    /** 회사 규모 (고용형태별근로실태조사 구분): 300인 미만 / 300인 이상 */
+    public enum FirmSize { SME, LARGE }
 
     public record Income(
             @NotNull(groups = InputStep.Basic.class, message = "월 실수령액을 입력해 주세요")
@@ -117,7 +122,11 @@ public record SimulationInput(
             @Valid ExpenseGroup variable,
 
             @Min(value = 0, message = "0원 이상으로 입력해 주세요")
-            Long monthlyRent                 // 고정지출 중 월세 (선택). 고정지출에 이미 들어 있어 현금흐름에 다시 더하지 않음
+            Long monthlyRent,                // 고정지출 중 월세 (선택). 고정지출에 이미 들어 있어 현금흐름에 다시 더하지 않음
+
+            @Min(value = 0, message = "0~24개월 사이로 입력해 주세요")
+            @Max(value = 24, message = "0~24개월 사이로 입력해 주세요")
+            Integer rentMonthsLeft           // 지금 월세 계약이 끝나기까지 남은 개월 (선택, v1.8). 비우면 24개월
     ) {
         @JsonIgnore
         @AssertTrue(message = "그중 월세는 고정지출보다 클 수 없어요")

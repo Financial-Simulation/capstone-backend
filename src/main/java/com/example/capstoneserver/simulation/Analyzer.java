@@ -21,6 +21,7 @@ import com.example.capstoneserver.simulation.dto.ReverseResponse.Lever;
 import com.example.capstoneserver.simulation.dto.ReverseResponse.MonthlySaving;
 import com.example.capstoneserver.simulation.dto.ReverseResponse.Period;
 import com.example.capstoneserver.simulation.dto.ReverseResponse.VariableExpenseCut;
+import com.example.capstoneserver.market.MarketRates;
 import com.example.capstoneserver.simulation.dto.SimulateResponse;
 import com.example.capstoneserver.simulation.engine.EngineParams;
 import com.example.capstoneserver.simulation.engine.EngineProfile;
@@ -82,8 +83,9 @@ class Analyzer {
     // ===== /simulate =====
 
     SimulateResponse simulate(SimulationInput input, EnginePlan plan, long seed, List<Warning> warnings) {
+        EngineParams params = paramsRepository.getEngineParams();
         PlanRun run = runFull(plan, (int) seed);
-        EngineResult det = engine.simulate(plan.profile(), paramsRepository.getEngineParams(), NoiseSource.zero(),
+        EngineResult det = engine.simulate(plan.profile(), params, NoiseSource.zero(),
                 1, HORIZON, plan.bufferFirst(), true);
 
         YearMonth start = YearMonth.parse(input.startMonth());
@@ -132,7 +134,55 @@ class Analyzer {
 
         return new SimulateResponse(seed, PATHS, paramsRepository.getModelVersion(), input.startMonth(), headline, goal,
                 new SimulateResponse.Deterministic(won(det.at(0, gm)), won(det.at(0, HORIZON))),
-                checkpoints, bands, new SimulateResponse.Risks(debt, policySaving), causes(run), tax(run), markers, warnings);
+                checkpoints, bands, new SimulateResponse.Risks(debt, policySaving), causes(run), tax(run), markers, warnings,
+                basis(params), rateScenarios(run));
+    }
+
+    /** 계산에 쓴 금리 (v1.8) */
+    private SimulateResponse.Basis basis(EngineParams params) {
+        var m = paramsRepository.getMarketRates();
+        String month = MarketRates.latestMonth(m.deposit(), m.base(), m.generalSaving(), m.liquid(), m.overdraft());
+        var st = params.stats();
+        return new SimulateResponse.Basis(
+                month,
+                st.ratesOn() ? decimal(st.rates().x0() * 100, 2) : null,
+                st.ratesOn() ? decimal(st.rates().b0() * 100, 2) : null,
+                decimal(params.general().rate() * 100, 2),
+                decimal(st.liquid().annualRate() * 100, 2),
+                decimal(st.overdraft().annualRate() * 100, 2),
+                month == null ? "FILE" : "ECOS");
+    }
+
+    /** 금리가 낮았던 3분의 1 vs 높았던 3분의 1 (목표 시점까지 평균 예금 금리 기준). 금리 경로가 꺼져 있으면 null */
+    static SimulateResponse.RateScenarios rateScenarios(PlanRun run) {
+        EngineResult r = run.main();
+        if (r.ratePath() == null) return null;
+        int months = Math.min(Math.max(run.plan().goalMonths(), 1), r.t());
+        int n = r.n();
+        Integer[] order = new Integer[n];
+        double[] avg = new double[n];
+        for (int p = 0; p < n; p++) {
+            double sum = 0;
+            for (int m = 0; m < months; m++) sum += r.rateAt(p, m);
+            avg[p] = sum / months;
+            order[p] = p;
+        }
+        java.util.Arrays.sort(order, Comparator.<Integer>comparingDouble(p -> avg[p]).thenComparingInt(p -> p));   // 같은 값은 경로 번호 순 (결과가 항상 같게)
+        int third = n / 3;
+        SimulateResponse.Scenario low = scenario(run, avg, order, 0, third);
+        SimulateResponse.Scenario high = scenario(run, avg, order, n - third, n);
+        return new SimulateResponse.RateScenarios(low, high, high.probability().subtract(low.probability()));
+    }
+
+    private static SimulateResponse.Scenario scenario(PlanRun run, double[] avg, Integer[] order, int from, int to) {
+        int hits = 0;
+        double sum = 0;
+        for (int i = from; i < to; i++) {
+            if (run.hit(order[i])) hits++;
+            sum += avg[order[i]];
+        }
+        int size = to - from;
+        return new SimulateResponse.Scenario(size, decimal(sum / size * 100, 2), percent(hits, size));
     }
 
     /** 세금 블록 (목표 시점까지 평균). 해지 확률은 그 상품이 있을 때만 */

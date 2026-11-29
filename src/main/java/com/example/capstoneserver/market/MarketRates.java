@@ -13,14 +13,17 @@ public record MarketRates(
         Rate overdraft,
         Rate mortgage,
         Rate credit,
-        Rate jeonse
+        Rate jeonse,
+        Rate base,
+        Rate deposit,
+        Integer baseDirection        // 기준금리의 마지막 움직임 (1 올림, -1 내림). 모르면 null → params.json 값
 ) {
 
     /** 값 (연 %)과 기준 달 (YYYY-MM) */
     public record Rate(BigDecimal value, String month) {}
 
     public static MarketRates empty() {
-        return new MarketRates(null, null, null, null, null, null);
+        return new MarketRates(null, null, null, null, null, null, null, null, null);
     }
 
     /** 항목 하나를 바꾼 사본 */
@@ -31,7 +34,15 @@ public record MarketRates(
                 series == EcosSeries.OVERDRAFT ? rate : overdraft,
                 series == EcosSeries.MORTGAGE ? rate : mortgage,
                 series == EcosSeries.CREDIT ? rate : credit,
-                series == EcosSeries.JEONSE ? rate : jeonse);
+                series == EcosSeries.JEONSE ? rate : jeonse,
+                series == EcosSeries.BASE_RATE ? rate : base,
+                series == EcosSeries.DEPOSIT ? rate : deposit,
+                baseDirection);
+    }
+
+    /** 기준금리 마지막 움직임 방향을 바꾼 사본 */
+    public MarketRates withBaseDirection(Integer direction) {
+        return new MarketRates(liquid, generalSaving, overdraft, mortgage, credit, jeonse, base, deposit, direction);
     }
 
     /** 주어진 항목 가운데 가장 최근 기준 달 (YYYY-MM). 받은 항목이 없으면 null */

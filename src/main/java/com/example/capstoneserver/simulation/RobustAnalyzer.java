@@ -127,7 +127,7 @@ class RobustAnalyzer {
         Spend spend = new Spend(raiseShare, s.spend().unempCutUi(), s.spend().unempCutNoui());
 
         return new Stats(inflation, wage, unemp, s.ui(), spend, s.shock().scaled(shockProb, amount),
-                s.overdraft(), s.liquid());
+                s.overdraft(), s.liquid(), s.rates(), s.firm(), s.netcalc(), s.rent());   // v1.8 금리 경로·회사 규모·실수령·월세는 그대로 유지
     }
 
     /** 확률표 키는 0.67, 1.0, 1.5 표기를 쓴다 */

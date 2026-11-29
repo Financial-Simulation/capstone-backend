@@ -42,7 +42,8 @@ public class PlanAdjuster {
         Expenses expenses = new Expenses(
                 adj.monthlyFixedExpense() == null ? input.expenses().fixed() : totalOnly(adj.monthlyFixedExpense()),
                 adj.monthlyVariableExpense() == null ? input.expenses().variable() : totalOnly(adj.monthlyVariableExpense()),
-                input.expenses().monthlyRent()
+                input.expenses().monthlyRent(),
+                input.expenses().rentMonthsLeft()
         );
 
         SavingPlan sp = input.savingPlan();

@@ -94,13 +94,13 @@ GET {{host}}/api/examples
 ### 8. 근거·파라미터
 GET {{host}}/api/meta
 
-### 9. 시뮬레이션 (S1: 58.0%, 확정 44,396,264원)
+### 9. 시뮬레이션 (S1: 53.0%, 확정 42,029,368원). 응답 basis = 계산에 쓴 금리, rateScenarios = 금리 낮은/높은 미래 비교
 POST {{host}}/api/simulate
 Content-Type: application/json
 
 { "input": {{s1}}, "seed": null }
 
-### 10. 바꿔 보기 (변동지출 10만 원 줄이기: 70.5%, z 16.86)
+### 10. 바꿔 보기 (변동지출 10만 원 줄이기: 67.8%, z 18.67)
 POST {{host}}/api/simulate/preview
 Content-Type: application/json
 
@@ -137,7 +137,7 @@ Content-Type: application/json
 
 { "input": {"startMonth":"2026-11","person":{"age":27,"careerYears":2,"employmentType":"REGULAR","homelessHouseholder":true},"income":{"monthlyNetIncome":2500000,"annualGrossSalary":34000000},"expenses":{"fixed":{"inputMode":"TOTAL","items":[],"total":950000},"variable":{"inputMode":"TOTAL","items":[],"total":950000},"monthlyRent":400000},"assets":{"cash":2000000,"deposits":0,"investments":0},"savingPlan":{"monthlySaving":500000,"generalSavingRate":3.03,"monthlyInvestment":0,"emergencyFirstAmount":0,"policyMonthly":100000,"housingMonthly":250000,"pensionMonthly":100000},"emergency":{"breakThreshold":500000},"loans":{"hasNoLoan":false,"items":[{"name":"학자금대출","loanType":"STUDENT","principal":12000000,"annualRate":1.9,"remainingMonths":96,"repaymentType":"EQUAL_PAYMENT"}]},"goal":{"name":"5년 뒤 3,000만 원","targetAmount":30000000,"targetDate":"2031-11"},"events":[]} }
 
-### 16. 자산 쪼개기 추천 (S1: 지금 58.0%, 달성 최대 배분 58.9%)
+### 16. 자산 쪼개기 추천 (S1: 지금 53.0%, 달성 최대 배분 54.3%)
 POST {{host}}/api/allocations/recommend
 Content-Type: application/json
 
@@ -151,7 +151,7 @@ Content-Type: application/json
   { "name": "변동지출 10만 원 줄이기", "adjustments": { "monthlyVariableExpense": 850000 } }
 ] }
 
-### 17. 계획 바꿔 보기 막대: 바꾼 계획으로 결과 전체 (그래프까지). 변동지출 10만 원 줄이면 70.5%
+### 17. 계획 바꿔 보기 막대: 바꾼 계획으로 결과 전체 (그래프까지). 변동지출 10만 원 줄이면 67.8%
 POST {{host}}/api/simulate
 Content-Type: application/json
 
@@ -169,3 +169,12 @@ Content-Type: application/json
 
 { "input": {{s1}}, "eligibility": { "livingApart": true, "sme": true, "hireMonth": "2026-03", "militaryMonths": 0,
   "parentsIncomeLow": true, "rentDeposit": 10000000, "monthlyTransit": 60000 } }
+
+### 20. 금리 지금 갱신 (데모): ECOS 키가 없으면 enabled=false, 1분 안에 다시 누르면 refreshed=false
+POST {{host}}/api/market/refresh
+
+### 21. 회사 규모 · 월세 계약 남은 기간 (v1.8): S1 + 대기업 + 고정지출 중 월세 50만 원(계약 6개월 남음)
+POST {{host}}/api/simulate
+Content-Type: application/json
+
+{ "input": {"startMonth":"2026-11","person":{"age":27,"careerYears":2,"employmentType":"REGULAR","firmSize":"LARGE"},"income":{"monthlyNetIncome":2500000},"expenses":{"fixed":{"inputMode":"TOTAL","items":[],"total":950000},"variable":{"inputMode":"TOTAL","items":[],"total":950000},"monthlyRent":500000,"rentMonthsLeft":6},"assets":{"cash":2000000,"deposits":0,"investments":0},"savingPlan":{"monthlySaving":500000,"generalSavingRate":3.03,"monthlyInvestment":0,"emergencyFirstAmount":0},"emergency":{"breakThreshold":500000},"loans":{"hasNoLoan":false,"items":[{"name":"학자금대출","loanType":"STUDENT","principal":12000000,"annualRate":1.9,"remainingMonths":96,"repaymentType":"EQUAL_PAYMENT"}]},"goal":{"name":"5년 뒤 3,000만 원","targetAmount":30000000,"targetDate":"2031-11"},"events":[]} }

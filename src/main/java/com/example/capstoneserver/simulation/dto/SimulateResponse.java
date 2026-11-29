@@ -19,8 +19,25 @@ public record SimulateResponse(
         Causes causes,
         Tax tax,
         List<EventMarker> eventMarkers,
-        List<Warning> warnings
+        List<Warning> warnings,
+        Basis basis,
+        RateScenarios rateScenarios
 ) {
+
+    /**
+     * 계산에 쓴 금리 (v1.8, 연 %). rateMonth: 한국은행 값의 기준 달, source: ECOS(자동 갱신으로 받은 값)·FILE(params.json, 키가 없거나 아직 못 받음).
+     * generalRate는 입력에서 일반 적금 금리를 비웠을 때 쓰는 값.
+     */
+    public record Basis(String rateMonth, BigDecimal depositRate, BigDecimal baseRate, BigDecimal generalRate,
+                        BigDecimal liquidRate, BigDecimal overdraftRate, String source) {}
+
+    /**
+     * 금리가 오른 미래 vs 내린 미래 (v1.8). 같은 2,000개 미래를 목표 시점까지 평균 예금 금리로 줄 세워
+     * 낮은 3분의 1(low)과 높은 3분의 1(high)의 목표 달성 확률을 본다. 금리 경로가 꺼져 있으면 null.
+     */
+    public record RateScenarios(Scenario low, Scenario high, BigDecimal differencePp) {}
+
+    public record Scenario(int paths, BigDecimal averageRate, BigDecimal probability) {}
 
     public record Goal(
             long targetAmount,

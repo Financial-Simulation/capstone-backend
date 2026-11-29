@@ -67,14 +67,14 @@
     },
     "benefits" : {
       "asOf" : "2026-11-18",
-      "probability" : 58.0,
+      "probability" : 53.0,
       "refundPerYear" : null,
       "items" : [ {
         "key" : "youthFuture",
         "name" : "청년미래적금 정부 지원금",
         "category" : "SAVING",
         "status" : "YES",
-        "amount" : "약 57만 원",
+        "amount" : "약 54만 원",
         "summary" : "넣은 돈의 6%를 정부가 더 넣어 줘요",
         "detail" : "넣은 돈의 6%를 정부가 더 넣어 줘요 (중간에 깨는 경우까지 넣은 평균).",
         "how" : "서민금융진흥원 누리집 · 취급 은행 앱에서 가입해요. 2026년 2차 모집은 10/16에 끝났고 다음 모집 일정은 아직 안 나왔어요.",
@@ -118,8 +118,8 @@
         "how" : "회사(원천징수하는 곳)에 '중소기업 취업자 소득세 감면 신청서'를 내면 그다음 월급부터 덜 떼요.",
         "ask" : [ "sme", "hireMonth" ],
         "effect" : {
-          "probability" : 66.9,
-          "diff" : 8.9,
+          "probability" : 64.1,
+          "diff" : 11.1,
           "assumption" : "지금 입사했다고 보고 5년을 셌어요."
         },
         "notice" : "2026년 세법개정안에 비수도권 중소기업은 감면 기간을 더 길게(6·7·10년) 하는 안이 있어요. 국회 심의 중이라 바뀔 수 있어요.",
@@ -138,9 +138,9 @@
         "name" : "청년미래적금 우대형",
         "category" : "SAVING",
         "status" : "CHECK",
-        "amount" : "약 57만 원 더",
+        "amount" : "약 54만 원 더",
         "summary" : "중소기업이면 지원금이 두 배",
-        "detail" : "중소기업에 다니면 정부 지원금이 6%에서 12%로 두 배예요 (약 57만 원 더).",
+        "detail" : "중소기업에 다니면 정부 지원금이 6%에서 12%로 두 배예요 (약 54만 원 더).",
         "how" : "가입할 때 중소기업 재직 서류를 내면 우대형으로 들어가요. 만기 1개월 전까지 중소기업에서 29개월 이상 일해야 해요.",
         "ask" : [ "sme" ],
         "effect" : null,
@@ -342,7 +342,7 @@
     },
     "benefits" : {
       "asOf" : "2026-11-18",
-      "probability" : 58.0,
+      "probability" : 53.0,
       "refundPerYear" : null,
       "items" : [ {
         "key" : "smeTaxRelief",
@@ -355,8 +355,8 @@
         "how" : "회사(원천징수하는 곳)에 '중소기업 취업자 소득세 감면 신청서'를 내면 그다음 월급부터 덜 떼요.",
         "ask" : [ ],
         "effect" : {
-          "probability" : 66.3,
-          "diff" : 8.3,
+          "probability" : 62.7,
+          "diff" : 9.7,
           "assumption" : null
         },
         "notice" : "2026년 세법개정안에 비수도권 중소기업은 감면 기간을 더 길게(6·7·10년) 하는 안이 있어요. 국회 심의 중이라 바뀔 수 있어요.",
@@ -381,8 +381,8 @@
         "how" : "K-패스 카드를 만들고 누리집에 등록하면 다음 달에 돌려받아요. 한 달에 15번 이상 타야 해요.",
         "ask" : [ ],
         "effect" : {
-          "probability" : 60.4,
-          "diff" : 2.4,
+          "probability" : 56.2,
+          "diff" : 3.2,
           "assumption" : "한 달에 15번 이상 탄다고 보고 계속 받는다고 계산했어요."
         },
         "notice" : null,
@@ -398,7 +398,7 @@
         "name" : "청년미래적금 정부 지원금",
         "category" : "SAVING",
         "status" : "YES",
-        "amount" : "약 57만 원",
+        "amount" : "약 54만 원",
         "summary" : "넣은 돈의 6%를 정부가 더 넣어 줘요",
         "detail" : "넣은 돈의 6%를 정부가 더 넣어 줘요 (중간에 깨는 경우까지 넣은 평균).",
         "how" : "서민금융진흥원 누리집 · 취급 은행 앱에서 가입해요. 2026년 2차 모집은 10/16에 끝났고 다음 모집 일정은 아직 안 나왔어요.",
@@ -417,9 +417,9 @@
         "name" : "청년미래적금 우대형",
         "category" : "SAVING",
         "status" : "CHECK",
-        "amount" : "약 57만 원 더",
+        "amount" : "약 54만 원 더",
         "summary" : "가구 소득 중위 150% 이하면 두 배",
-        "detail" : "가구 소득이 중위 150% 이하면 우대형이에요 (약 57만 원 더). 가구 소득은 가입할 때 확인해요.",
+        "detail" : "가구 소득이 중위 150% 이하면 우대형이에요 (약 54만 원 더). 가구 소득은 가입할 때 확인해요.",
         "how" : "가입할 때 중소기업 재직 서류를 내면 우대형으로 들어가요. 만기 1개월 전까지 중소기업에서 29개월 이상 일해야 해요.",
         "ask" : [ ],
         "effect" : null,
@@ -621,14 +621,14 @@
     },
     "benefits" : {
       "asOf" : "2026-11-18",
-      "probability" : 74.7,
+      "probability" : 72.9,
       "refundPerYear" : null,
       "items" : [ {
         "key" : "youthFuture",
         "name" : "청년미래적금 정부 지원금",
         "category" : "SAVING",
         "status" : "YES",
-        "amount" : "약 59만 원",
+        "amount" : "약 57만 원",
         "summary" : "넣은 돈의 6%를 정부가 더 넣어 줘요",
         "detail" : "넣은 돈의 6%를 정부가 더 넣어 줘요 (중간에 깨는 경우까지 넣은 평균).",
         "how" : "서민금융진흥원 누리집 · 취급 은행 앱에서 가입해요. 2026년 2차 모집은 10/16에 끝났고 다음 모집 일정은 아직 안 나왔어요.",
@@ -672,8 +672,8 @@
         "how" : "회사(원천징수하는 곳)에 '중소기업 취업자 소득세 감면 신청서'를 내면 그다음 월급부터 덜 떼요.",
         "ask" : [ "sme", "hireMonth" ],
         "effect" : {
-          "probability" : 79.4,
-          "diff" : 4.7,
+          "probability" : 78.6,
+          "diff" : 5.7,
           "assumption" : "지금 입사했다고 보고 5년을 셌어요."
         },
         "notice" : "2026년 세법개정안에 비수도권 중소기업은 감면 기간을 더 길게(6·7·10년) 하는 안이 있어요. 국회 심의 중이라 바뀔 수 있어요.",
@@ -692,9 +692,9 @@
         "name" : "청년미래적금 우대형",
         "category" : "SAVING",
         "status" : "CHECK",
-        "amount" : "약 59만 원 더",
+        "amount" : "약 57만 원 더",
         "summary" : "중소기업이면 지원금이 두 배",
-        "detail" : "중소기업에 다니면 정부 지원금이 6%에서 12%로 두 배예요 (약 59만 원 더).",
+        "detail" : "중소기업에 다니면 정부 지원금이 6%에서 12%로 두 배예요 (약 57만 원 더).",
         "how" : "가입할 때 중소기업 재직 서류를 내면 우대형으로 들어가요. 만기 1개월 전까지 중소기업에서 29개월 이상 일해야 해요.",
         "ask" : [ "sme" ],
         "effect" : null,
@@ -896,7 +896,7 @@
     },
     "benefits" : {
       "asOf" : "2026-11-18",
-      "probability" : 74.7,
+      "probability" : 72.9,
       "refundPerYear" : null,
       "items" : [ {
         "key" : "smeTaxRelief",
@@ -909,8 +909,8 @@
         "how" : "회사(원천징수하는 곳)에 '중소기업 취업자 소득세 감면 신청서'를 내면 그다음 월급부터 덜 떼요.",
         "ask" : [ ],
         "effect" : {
-          "probability" : 79.4,
-          "diff" : 4.7,
+          "probability" : 78.6,
+          "diff" : 5.7,
           "assumption" : null
         },
         "notice" : "2026년 세법개정안에 비수도권 중소기업은 감면 기간을 더 길게(6·7·10년) 하는 안이 있어요. 국회 심의 중이라 바뀔 수 있어요.",
@@ -935,8 +935,8 @@
         "how" : "K-패스 카드를 만들고 누리집에 등록하면 다음 달에 돌려받아요. 한 달에 15번 이상 타야 해요.",
         "ask" : [ ],
         "effect" : {
-          "probability" : 76.5,
-          "diff" : 1.8,
+          "probability" : 75.5,
+          "diff" : 2.6,
           "assumption" : "한 달에 15번 이상 탄다고 보고 계속 받는다고 계산했어요."
         },
         "notice" : null,
@@ -952,7 +952,7 @@
         "name" : "청년미래적금 정부 지원금",
         "category" : "SAVING",
         "status" : "YES",
-        "amount" : "약 59만 원",
+        "amount" : "약 57만 원",
         "summary" : "넣은 돈의 6%를 정부가 더 넣어 줘요",
         "detail" : "넣은 돈의 6%를 정부가 더 넣어 줘요 (중간에 깨는 경우까지 넣은 평균).",
         "how" : "서민금융진흥원 누리집 · 취급 은행 앱에서 가입해요. 2026년 2차 모집은 10/16에 끝났고 다음 모집 일정은 아직 안 나왔어요.",
@@ -971,9 +971,9 @@
         "name" : "청년미래적금 우대형",
         "category" : "SAVING",
         "status" : "CHECK",
-        "amount" : "약 59만 원 더",
+        "amount" : "약 57만 원 더",
         "summary" : "가구 소득 중위 150% 이하면 두 배",
-        "detail" : "가구 소득이 중위 150% 이하면 우대형이에요 (약 59만 원 더). 가구 소득은 가입할 때 확인해요.",
+        "detail" : "가구 소득이 중위 150% 이하면 우대형이에요 (약 57만 원 더). 가구 소득은 가입할 때 확인해요.",
         "how" : "가입할 때 중소기업 재직 서류를 내면 우대형으로 들어가요. 만기 1개월 전까지 중소기업에서 29개월 이상 일해야 해요.",
         "ask" : [ ],
         "effect" : null,
@@ -1445,8 +1445,8 @@
         "how" : "K-패스 카드를 만들고 누리집에 등록하면 다음 달에 돌려받아요. 한 달에 15번 이상 타야 해요.",
         "ask" : [ ],
         "effect" : {
-          "probability" : 96.6,
-          "diff" : 0.0,
+          "probability" : 96.8,
+          "diff" : 0.2,
           "assumption" : "한 달에 15번 이상 탄다고 보고 계속 받는다고 계산했어요."
         },
         "notice" : null,
@@ -2224,7 +2224,7 @@
     },
     "benefits" : {
       "asOf" : "2026-11-18",
-      "probability" : 92.0,
+      "probability" : 91.9,
       "refundPerYear" : null,
       "items" : [ {
         "key" : "kpass",
@@ -2256,8 +2256,8 @@
         "how" : "회사(원천징수하는 곳)에 '중소기업 취업자 소득세 감면 신청서'를 내면 그다음 월급부터 덜 떼요.",
         "ask" : [ "sme", "hireMonth" ],
         "effect" : {
-          "probability" : 93.4,
-          "diff" : 1.4,
+          "probability" : 93.2,
+          "diff" : 1.3,
           "assumption" : "지금 입사했다고 보고 5년을 셌어요."
         },
         "notice" : "2026년 세법개정안에 비수도권 중소기업은 감면 기간을 더 길게(6·7·10년) 하는 안이 있어요. 국회 심의 중이라 바뀔 수 있어요.",
@@ -2476,7 +2476,7 @@
     },
     "benefits" : {
       "asOf" : "2026-11-18",
-      "probability" : 92.0,
+      "probability" : 91.9,
       "refundPerYear" : null,
       "items" : [ {
         "key" : "smeTaxRelief",
@@ -2489,8 +2489,8 @@
         "how" : "회사(원천징수하는 곳)에 '중소기업 취업자 소득세 감면 신청서'를 내면 그다음 월급부터 덜 떼요.",
         "ask" : [ ],
         "effect" : {
-          "probability" : 93.3,
-          "diff" : 1.3,
+          "probability" : 93.1,
+          "diff" : 1.2,
           "assumption" : null
         },
         "notice" : "2026년 세법개정안에 비수도권 중소기업은 감면 기간을 더 길게(6·7·10년) 하는 안이 있어요. 국회 심의 중이라 바뀔 수 있어요.",
@@ -2515,8 +2515,8 @@
         "how" : "K-패스 카드를 만들고 누리집에 등록하면 다음 달에 돌려받아요. 한 달에 15번 이상 타야 해요.",
         "ask" : [ ],
         "effect" : {
-          "probability" : 92.3,
-          "diff" : 0.3,
+          "probability" : 92.0,
+          "diff" : 0.1,
           "assumption" : "한 달에 15번 이상 탄다고 보고 계속 받는다고 계산했어요."
         },
         "notice" : null,
@@ -2758,14 +2758,14 @@
     },
     "benefits" : {
       "asOf" : "2026-11-18",
-      "probability" : 50.4,
+      "probability" : 41.4,
       "refundPerYear" : null,
       "items" : [ {
         "key" : "youthFuture",
         "name" : "청년미래적금 정부 지원금",
         "category" : "SAVING",
         "status" : "YES",
-        "amount" : "약 68만 원",
+        "amount" : "약 67만 원",
         "summary" : "넣은 돈의 6%를 정부가 더 넣어 줘요",
         "detail" : "넣은 돈의 6%를 정부가 더 넣어 줘요 (중간에 깨는 경우까지 넣은 평균).",
         "how" : "서민금융진흥원 누리집 · 취급 은행 앱에서 가입해요. 2026년 2차 모집은 10/16에 끝났고 다음 모집 일정은 아직 안 나왔어요.",
@@ -2809,8 +2809,8 @@
         "how" : "회사(원천징수하는 곳)에 '중소기업 취업자 소득세 감면 신청서'를 내면 그다음 월급부터 덜 떼요.",
         "ask" : [ "sme", "hireMonth" ],
         "effect" : {
-          "probability" : 54.0,
-          "diff" : 3.6,
+          "probability" : 45.9,
+          "diff" : 4.5,
           "assumption" : "지금 입사했다고 보고 5년을 셌어요."
         },
         "notice" : "2026년 세법개정안에 비수도권 중소기업은 감면 기간을 더 길게(6·7·10년) 하는 안이 있어요. 국회 심의 중이라 바뀔 수 있어요.",
@@ -2829,9 +2829,9 @@
         "name" : "청년미래적금 우대형",
         "category" : "SAVING",
         "status" : "CHECK",
-        "amount" : "약 68만 원 더",
+        "amount" : "약 67만 원 더",
         "summary" : "중소기업이면 지원금이 두 배",
-        "detail" : "중소기업에 다니면 정부 지원금이 6%에서 12%로 두 배예요 (약 68만 원 더).",
+        "detail" : "중소기업에 다니면 정부 지원금이 6%에서 12%로 두 배예요 (약 67만 원 더).",
         "how" : "가입할 때 중소기업 재직 서류를 내면 우대형으로 들어가요. 만기 1개월 전까지 중소기업에서 29개월 이상 일해야 해요.",
         "ask" : [ "sme" ],
         "effect" : null,
@@ -3052,7 +3052,7 @@
     },
     "benefits" : {
       "asOf" : "2026-11-18",
-      "probability" : 50.4,
+      "probability" : 41.4,
       "refundPerYear" : null,
       "items" : [ {
         "key" : "smeTaxRelief",
@@ -3065,8 +3065,8 @@
         "how" : "회사(원천징수하는 곳)에 '중소기업 취업자 소득세 감면 신청서'를 내면 그다음 월급부터 덜 떼요.",
         "ask" : [ ],
         "effect" : {
-          "probability" : 53.6,
-          "diff" : 3.2,
+          "probability" : 45.1,
+          "diff" : 3.7,
           "assumption" : null
         },
         "notice" : "2026년 세법개정안에 비수도권 중소기업은 감면 기간을 더 길게(6·7·10년) 하는 안이 있어요. 국회 심의 중이라 바뀔 수 있어요.",
@@ -3091,8 +3091,8 @@
         "how" : "K-패스 카드를 만들고 누리집에 등록하면 다음 달에 돌려받아요. 한 달에 15번 이상 타야 해요.",
         "ask" : [ ],
         "effect" : {
-          "probability" : 52.0,
-          "diff" : 1.6,
+          "probability" : 43.3,
+          "diff" : 1.9,
           "assumption" : "한 달에 15번 이상 탄다고 보고 계속 받는다고 계산했어요."
         },
         "notice" : null,
@@ -3108,7 +3108,7 @@
         "name" : "청년미래적금 정부 지원금",
         "category" : "SAVING",
         "status" : "YES",
-        "amount" : "약 68만 원",
+        "amount" : "약 67만 원",
         "summary" : "넣은 돈의 6%를 정부가 더 넣어 줘요",
         "detail" : "넣은 돈의 6%를 정부가 더 넣어 줘요 (중간에 깨는 경우까지 넣은 평균).",
         "how" : "서민금융진흥원 누리집 · 취급 은행 앱에서 가입해요. 2026년 2차 모집은 10/16에 끝났고 다음 모집 일정은 아직 안 나왔어요.",
@@ -3127,9 +3127,9 @@
         "name" : "청년미래적금 우대형",
         "category" : "SAVING",
         "status" : "CHECK",
-        "amount" : "약 68만 원 더",
+        "amount" : "약 67만 원 더",
         "summary" : "가구 소득 중위 150% 이하면 두 배",
-        "detail" : "가구 소득이 중위 150% 이하면 우대형이에요 (약 68만 원 더). 가구 소득은 가입할 때 확인해요.",
+        "detail" : "가구 소득이 중위 150% 이하면 우대형이에요 (약 67만 원 더). 가구 소득은 가입할 때 확인해요.",
         "how" : "가입할 때 중소기업 재직 서류를 내면 우대형으로 들어가요. 만기 1개월 전까지 중소기업에서 29개월 이상 일해야 해요.",
         "ask" : [ ],
         "effect" : null,
@@ -3331,7 +3331,7 @@
     },
     "benefits" : {
       "asOf" : "2026-11-18",
-      "probability" : 1.3,
+      "probability" : 0.5,
       "refundPerYear" : null,
       "items" : [ {
         "key" : "kpass",
@@ -3363,8 +3363,8 @@
         "how" : "회사(원천징수하는 곳)에 '중소기업 취업자 소득세 감면 신청서'를 내면 그다음 월급부터 덜 떼요.",
         "ask" : [ "sme", "hireMonth" ],
         "effect" : {
-          "probability" : 3.5,
-          "diff" : 2.2,
+          "probability" : 1.4,
+          "diff" : 0.9,
           "assumption" : "지금 입사했다고 보고 5년을 셌어요."
         },
         "notice" : "2026년 세법개정안에 비수도권 중소기업은 감면 기간을 더 길게(6·7·10년) 하는 안이 있어요. 국회 심의 중이라 바뀔 수 있어요.",
@@ -3590,7 +3590,7 @@
     },
     "benefits" : {
       "asOf" : "2026-11-18",
-      "probability" : 1.3,
+      "probability" : 0.5,
       "refundPerYear" : null,
       "items" : [ {
         "key" : "smeTaxRelief",
@@ -3603,8 +3603,8 @@
         "how" : "회사(원천징수하는 곳)에 '중소기업 취업자 소득세 감면 신청서'를 내면 그다음 월급부터 덜 떼요.",
         "ask" : [ ],
         "effect" : {
-          "probability" : 3.5,
-          "diff" : 2.2,
+          "probability" : 1.4,
+          "diff" : 0.9,
           "assumption" : null
         },
         "notice" : "2026년 세법개정안에 비수도권 중소기업은 감면 기간을 더 길게(6·7·10년) 하는 안이 있어요. 국회 심의 중이라 바뀔 수 있어요.",
@@ -3629,8 +3629,8 @@
         "how" : "K-패스 카드를 만들고 누리집에 등록하면 다음 달에 돌려받아요. 한 달에 15번 이상 타야 해요.",
         "ask" : [ ],
         "effect" : {
-          "probability" : 2.3,
-          "diff" : 1.0,
+          "probability" : 0.8,
+          "diff" : 0.3,
           "assumption" : "한 달에 15번 이상 탄다고 보고 계속 받는다고 계산했어요."
         },
         "notice" : null,
@@ -4383,8 +4383,8 @@
     },
     "benefits" : {
       "asOf" : "2026-11-18",
-      "probability" : 66.1,
-      "refundPerYear" : 864066,
+      "probability" : 64.8,
+      "refundPerYear" : 837142,
       "items" : [ {
         "key" : "youthFuture",
         "name" : "청년미래적금 정부 지원금",
@@ -4485,8 +4485,8 @@
         "how" : "회사(원천징수하는 곳)에 '중소기업 취업자 소득세 감면 신청서'를 내면 그다음 월급부터 덜 떼요.",
         "ask" : [ "sme", "hireMonth" ],
         "effect" : {
-          "probability" : 72.5,
-          "diff" : 6.4,
+          "probability" : 71.9,
+          "diff" : 7.1,
           "assumption" : "지금 입사했다고 보고 5년을 셌어요."
         },
         "notice" : "2026년 세법개정안에 비수도권 중소기업은 감면 기간을 더 길게(6·7·10년) 하는 안이 있어요. 국회 심의 중이라 바뀔 수 있어요.",
@@ -4662,8 +4662,8 @@
     },
     "benefits" : {
       "asOf" : "2026-11-18",
-      "probability" : 66.1,
-      "refundPerYear" : 864066,
+      "probability" : 64.8,
+      "refundPerYear" : 837142,
       "items" : [ {
         "key" : "smeTaxRelief",
         "name" : "중소기업 취업자 소득세 감면",
@@ -4675,8 +4675,8 @@
         "how" : "회사(원천징수하는 곳)에 '중소기업 취업자 소득세 감면 신청서'를 내면 그다음 월급부터 덜 떼요.",
         "ask" : [ ],
         "effect" : {
-          "probability" : 72.2,
-          "diff" : 6.1,
+          "probability" : 71.2,
+          "diff" : 6.4,
           "assumption" : null
         },
         "notice" : "2026년 세법개정안에 비수도권 중소기업은 감면 기간을 더 길게(6·7·10년) 하는 안이 있어요. 국회 심의 중이라 바뀔 수 있어요.",
@@ -4701,8 +4701,8 @@
         "how" : "K-패스 카드를 만들고 누리집에 등록하면 다음 달에 돌려받아요. 한 달에 15번 이상 타야 해요.",
         "ask" : [ ],
         "effect" : {
-          "probability" : 67.6,
-          "diff" : 1.5,
+          "probability" : 66.7,
+          "diff" : 1.9,
           "assumption" : "한 달에 15번 이상 탄다고 보고 계속 받는다고 계산했어요."
         },
         "notice" : null,
@@ -4938,8 +4938,8 @@
     },
     "benefits" : {
       "asOf" : "2026-11-18",
-      "probability" : 92.1,
-      "refundPerYear" : 602800,
+      "probability" : 92.0,
+      "refundPerYear" : 603130,
       "items" : [ {
         "key" : "housingDeduction",
         "name" : "주택청약 소득공제",
@@ -5003,7 +5003,7 @@
         "ask" : [ "sme", "hireMonth" ],
         "effect" : {
           "probability" : 95.0,
-          "diff" : 2.9,
+          "diff" : 3.0,
           "assumption" : "지금 입사했다고 보고 5년을 셌어요."
         },
         "notice" : "2026년 세법개정안에 비수도권 중소기업은 감면 기간을 더 길게(6·7·10년) 하는 안이 있어요. 국회 심의 중이라 바뀔 수 있어요.",
@@ -5194,8 +5194,8 @@
     },
     "benefits" : {
       "asOf" : "2026-11-18",
-      "probability" : 92.1,
-      "refundPerYear" : 602800,
+      "probability" : 92.0,
+      "refundPerYear" : 603130,
       "items" : [ {
         "key" : "smeTaxRelief",
         "name" : "중소기업 취업자 소득세 감면",
@@ -5208,7 +5208,7 @@
         "ask" : [ ],
         "effect" : {
           "probability" : 95.0,
-          "diff" : 2.9,
+          "diff" : 3.0,
           "assumption" : null
         },
         "notice" : "2026년 세법개정안에 비수도권 중소기업은 감면 기간을 더 길게(6·7·10년) 하는 안이 있어요. 국회 심의 중이라 바뀔 수 있어요.",
@@ -5233,7 +5233,7 @@
         "how" : "K-패스 카드를 만들고 누리집에 등록하면 다음 달에 돌려받아요. 한 달에 15번 이상 타야 해요.",
         "ask" : [ ],
         "effect" : {
-          "probability" : 92.4,
+          "probability" : 92.3,
           "diff" : 0.3,
           "assumption" : "한 달에 15번 이상 탄다고 보고 계속 받는다고 계산했어요."
         },
@@ -5455,8 +5455,8 @@
     },
     "benefits" : {
       "asOf" : "2026-11-18",
-      "probability" : 79.3,
-      "refundPerYear" : 338557,
+      "probability" : 79.4,
+      "refundPerYear" : 330903,
       "items" : [ {
         "key" : "youthFuture",
         "name" : "청년미래적금 정부 지원금",
@@ -5557,7 +5557,7 @@
         "how" : "회사(원천징수하는 곳)에 '중소기업 취업자 소득세 감면 신청서'를 내면 그다음 월급부터 덜 떼요.",
         "ask" : [ "sme", "hireMonth" ],
         "effect" : {
-          "probability" : 81.1,
+          "probability" : 81.2,
           "diff" : 1.8,
           "assumption" : "지금 입사했다고 보고 5년을 셌어요."
         },
@@ -5728,8 +5728,8 @@
     },
     "benefits" : {
       "asOf" : "2026-11-18",
-      "probability" : 79.3,
-      "refundPerYear" : 338557,
+      "probability" : 79.4,
+      "refundPerYear" : 330903,
       "items" : [ {
         "key" : "smeTaxRelief",
         "name" : "중소기업 취업자 소득세 감면",
@@ -5741,7 +5741,7 @@
         "how" : "회사(원천징수하는 곳)에 '중소기업 취업자 소득세 감면 신청서'를 내면 그다음 월급부터 덜 떼요.",
         "ask" : [ ],
         "effect" : {
-          "probability" : 81.1,
+          "probability" : 81.2,
           "diff" : 1.8,
           "assumption" : null
         },
@@ -5767,8 +5767,8 @@
         "how" : "K-패스 카드를 만들고 누리집에 등록하면 다음 달에 돌려받아요. 한 달에 15번 이상 타야 해요.",
         "ask" : [ ],
         "effect" : {
-          "probability" : 80.3,
-          "diff" : 1.0,
+          "probability" : 80.1,
+          "diff" : 0.7,
           "assumption" : "한 달에 15번 이상 탄다고 보고 계속 받는다고 계산했어요."
         },
         "notice" : null,
@@ -6011,8 +6011,8 @@
     },
     "benefits" : {
       "asOf" : "2026-11-18",
-      "probability" : 51.5,
-      "refundPerYear" : 365030,
+      "probability" : 51.3,
+      "refundPerYear" : 351946,
       "items" : [ {
         "key" : "youthRent",
         "name" : "청년월세 지원",
@@ -6025,7 +6025,7 @@
         "ask" : [ ],
         "effect" : {
           "probability" : 66.0,
-          "diff" : 14.5,
+          "diff" : 14.7,
           "assumption" : "2027년에도 5월분부터 받는다고 보고 계산했어요."
         },
         "notice" : "2027년 정부 예산안에 본인 소득 기준을 중위 60%에서 100%로 넓히는 안이 있어요. 국회 심의 중이라 바뀔 수 있어요.",
@@ -6047,8 +6047,8 @@
         "how" : "K-패스 카드를 만들고 누리집에 등록하면 다음 달에 돌려받아요. 한 달에 15번 이상 타야 해요.",
         "ask" : [ ],
         "effect" : {
-          "probability" : 55.4,
-          "diff" : 3.9,
+          "probability" : 55.3,
+          "diff" : 4.0,
           "assumption" : "한 달에 15번 이상 탄다고 보고 계속 받는다고 계산했어요."
         },
         "notice" : null,
@@ -6070,7 +6070,7 @@
         "how" : "회사(원천징수하는 곳)에 '중소기업 취업자 소득세 감면 신청서'를 내면 그다음 월급부터 덜 떼요.",
         "ask" : [ ],
         "effect" : {
-          "probability" : 55.3,
+          "probability" : 55.1,
           "diff" : 3.8,
           "assumption" : null
         },
@@ -6090,7 +6090,7 @@
         "name" : "청년미래적금 정부 지원금",
         "category" : "SAVING",
         "status" : "YES",
-        "amount" : "약 43만 원",
+        "amount" : "약 44만 원",
         "summary" : "넣은 돈의 6%를 정부가 더 넣어 줘요",
         "detail" : "넣은 돈의 6%를 정부가 더 넣어 줘요 (중간에 깨는 경우까지 넣은 평균).",
         "how" : "서민금융진흥원 누리집 · 취급 은행 앱에서 가입해요. 2026년 2차 모집은 10/16에 끝났고 다음 모집 일정은 아직 안 나왔어요.",
@@ -6160,9 +6160,9 @@
         "name" : "청년미래적금 우대형",
         "category" : "SAVING",
         "status" : "CHECK",
-        "amount" : "약 43만 원 더",
+        "amount" : "약 44만 원 더",
         "summary" : "가구 소득 중위 150% 이하면 두 배",
-        "detail" : "가구 소득이 중위 150% 이하면 우대형이에요 (약 43만 원 더). 가구 소득은 가입할 때 확인해요.",
+        "detail" : "가구 소득이 중위 150% 이하면 우대형이에요 (약 44만 원 더). 가구 소득은 가입할 때 확인해요.",
         "how" : "가입할 때 중소기업 재직 서류를 내면 우대형으로 들어가요. 만기 1개월 전까지 중소기업에서 29개월 이상 일해야 해요.",
         "ask" : [ ],
         "effect" : null,

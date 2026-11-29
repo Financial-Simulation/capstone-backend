@@ -66,7 +66,7 @@ class EngineTraceTest {
             };
             return new NoiseSource.PathNoise(new double[months], new double[months / 12 + 1],
                     filled(months, 1), new double[months], filled(months, 1), filled(months, occurrence),
-                    filled(months, 0.5));
+                    filled(months, 0.5), new double[months], filled(months, 0.5), filled(months, 1));   // v1.8 금리 난수 (금리 경로는 이 테스트와 무관)
         };
 
         PathTrace.Month ceremony = engine.trace(profile, params, categorized, 0, 1, 0).months().getFirst();

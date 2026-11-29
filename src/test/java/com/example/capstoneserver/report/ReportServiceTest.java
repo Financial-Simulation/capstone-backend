@@ -46,7 +46,7 @@ class ReportServiceTest {
             if (!sameNumbers(r.get("levers").get(i), levers.get(i))) bad.add("levers[" + i + "]");
         }
         if (r.get("comparison").size() != 2) bad.add("comparison 개수");   // 지금 계획 + 바꾼 계획
-        if (!"1.7".equals(r.get("modelVersion").asString())) bad.add("modelVersion");
+        if (!"1.8".equals(r.get("modelVersion").asString())) bad.add("modelVersion");
         if (r.get("parameters").size() < 10) bad.add("parameters");
         assertThat(bad).as("정답과 다른 섹션").isEmpty();
     }
