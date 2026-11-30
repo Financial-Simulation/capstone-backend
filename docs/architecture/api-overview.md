@@ -21,7 +21,7 @@
 | POST | `/api/benefits` | 동기 | — | 받을 수 있는 혜택: 청년 정책 판정(`benefits.json`) + 받으면 목표 달성 가능성 변화. `eligibility`(선택 질문 답) |
 | POST | `/api/simulate/preview` | 동기 | 1초 | 조절 막대: 지금 계획 vs 바꾼 계획 1개 |
 | POST | `/api/compare` | 동기 | 3초 | 지금 계획 + 비교 계획 1~3개, 짝지은 검정 |
-| POST | `/api/reverse` | 동기 | 3초 | 역산(필요 지출 조정·저축액·기간), 비상금 전략, 개선 포인트 |
+| POST | `/api/reverse` | 동기 | 3초 | 역산(필요 지출 조정·저축액·기간), 비상금 전략, 개선 포인트 (변동지출은 입력마다 효율 좋은 금액, v1.8) |
 | POST | `/api/robust` | 비동기 | — | 가정 60가지 × 2,000경로 작업 시작 (202) |
 | GET | `/api/robust/{jobId}` | 동기 | — | 진행률·결과 (10분 보관) |
 | POST | `/api/allocations/recommend` | 동기 | — | 자산 쪼개기: 청년미래·청약·연금저축 배분 추천 (v1.7) |

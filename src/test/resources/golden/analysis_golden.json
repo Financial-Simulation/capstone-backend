@@ -1332,6 +1332,8 @@
      {
       "type": "REDUCE_VARIABLE_EXPENSE",
       "label": "변동지출을 월 10만 원 줄이기",
+      "amount": 100000,
+      "detail": "10만 원까지는 1만 원 줄일 때마다 약 1.5%p씩, 그다음 28만 원까지는 약 0.8%p씩 올라요",
       "probability": 67.8,
       "diff": 14.9,
       "flat": false
@@ -1339,6 +1341,8 @@
      {
       "type": "DELAY_GOAL",
       "label": "목표 시점을 1년 늦추기",
+      "amount": null,
+      "detail": null,
       "probability": 66.7,
       "diff": 13.7,
       "flat": false
@@ -1346,6 +1350,8 @@
      {
       "type": "LOWER_GOAL",
       "label": "목표 금액을 10% 낮추기",
+      "amount": null,
+      "detail": null,
       "probability": 60.3,
       "diff": 7.4,
       "flat": false
@@ -1353,6 +1359,8 @@
      {
       "type": "REDUCE_SAVING",
       "label": "월 저축액을 10만 원 줄이기",
+      "amount": null,
+      "detail": null,
       "probability": 52.5,
       "diff": -0.5,
       "flat": true
@@ -3232,22 +3240,28 @@
     ],
     "levers": [
      {
-      "type": "REDUCE_VARIABLE_EXPENSE",
-      "label": "변동지출을 월 10만 원 줄이기",
-      "probability": 82.3,
-      "diff": 9.5,
-      "flat": false
-     },
-     {
       "type": "DELAY_GOAL",
       "label": "목표 시점을 1년 늦추기",
+      "amount": null,
+      "detail": null,
       "probability": 81.4,
       "diff": 8.6,
       "flat": false
      },
      {
+      "type": "REDUCE_VARIABLE_EXPENSE",
+      "label": "변동지출을 월 6만 원 줄이기",
+      "amount": 60000,
+      "detail": "6만 원까지는 1만 원 줄일 때마다 약 1.2%p씩, 그다음 24만 원까지는 약 0.5%p씩 올라요",
+      "probability": 79.9,
+      "diff": 7.1,
+      "flat": false
+     },
+     {
       "type": "LOWER_GOAL",
       "label": "목표 금액을 10% 낮추기",
+      "amount": null,
+      "detail": null,
       "probability": 77.8,
       "diff": 5,
       "flat": false
@@ -3255,6 +3269,8 @@
      {
       "type": "REDUCE_SAVING",
       "label": "월 저축액을 10만 원 줄이기",
+      "amount": null,
+      "detail": null,
       "probability": 73.3,
       "diff": 0.5,
       "flat": true
@@ -3262,6 +3278,8 @@
      {
       "type": "EMERGENCY_FIRST",
       "label": "비상금 200만 원을 먼저 모은 뒤 적금 시작",
+      "amount": null,
+      "detail": null,
       "probability": 73.1,
       "diff": 0.2,
       "flat": true
@@ -5201,6 +5219,8 @@
      {
       "type": "DELAY_GOAL",
       "label": "목표 시점을 1년 늦추기",
+      "amount": null,
+      "detail": null,
       "probability": 97.6,
       "diff": 1,
       "flat": true
@@ -5208,6 +5228,8 @@
      {
       "type": "REDUCE_VARIABLE_EXPENSE",
       "label": "변동지출을 월 10만 원 줄이기",
+      "amount": 100000,
+      "detail": null,
       "probability": 97.4,
       "diff": 0.8,
       "flat": true
@@ -5215,6 +5237,8 @@
      {
       "type": "LOWER_GOAL",
       "label": "목표 금액을 10% 낮추기",
+      "amount": null,
+      "detail": null,
       "probability": 97.2,
       "diff": 0.6,
       "flat": true
@@ -5222,6 +5246,8 @@
      {
       "type": "REDUCE_SAVING",
       "label": "월 저축액을 10만 원 줄이기",
+      "amount": null,
+      "detail": null,
       "probability": 96.6,
       "diff": -0.1,
       "flat": true
@@ -7085,6 +7111,8 @@
      {
       "type": "LOWER_GOAL",
       "label": "목표 금액을 10% 낮추기",
+      "amount": null,
+      "detail": null,
       "probability": 96.8,
       "diff": 0.6,
       "flat": true
@@ -7092,6 +7120,8 @@
      {
       "type": "REDUCE_VARIABLE_EXPENSE",
       "label": "변동지출을 월 10만 원 줄이기",
+      "amount": 100000,
+      "detail": null,
       "probability": 96.8,
       "diff": 0.5,
       "flat": true
@@ -7099,6 +7129,8 @@
      {
       "type": "REDUCE_SAVING",
       "label": "월 저축액을 10만 원 줄이기",
+      "amount": null,
+      "detail": null,
       "probability": 96.3,
       "diff": 0,
       "flat": true
@@ -7106,6 +7138,8 @@
      {
       "type": "DELAY_GOAL",
       "label": "목표 시점을 1년 늦추기",
+      "amount": null,
+      "detail": null,
       "probability": 95.3,
       "diff": -1,
       "flat": true
@@ -9147,6 +9181,8 @@
      {
       "type": "DELAY_GOAL",
       "label": "목표 시점을 1년 늦추기",
+      "amount": null,
+      "detail": null,
       "probability": 94.5,
       "diff": 2.6,
       "flat": false
@@ -9154,6 +9190,8 @@
      {
       "type": "LOWER_GOAL",
       "label": "목표 금액을 10% 낮추기",
+      "amount": null,
+      "detail": null,
       "probability": 93.2,
       "diff": 1.3,
       "flat": true
@@ -9161,6 +9199,8 @@
      {
       "type": "REDUCE_VARIABLE_EXPENSE",
       "label": "변동지출을 월 10만 원 줄이기",
+      "amount": 100000,
+      "detail": null,
       "probability": 92.8,
       "diff": 0.9,
       "flat": true
@@ -9168,6 +9208,8 @@
      {
       "type": "REDUCE_SAVING",
       "label": "월 저축액을 10만 원 줄이기",
+      "amount": null,
+      "detail": null,
       "probability": 91.9,
       "diff": 0,
       "flat": true
@@ -11090,6 +11132,8 @@
      {
       "type": "REDUCE_VARIABLE_EXPENSE",
       "label": "변동지출을 월 10만 원 줄이기",
+      "amount": 100000,
+      "detail": null,
       "probability": 52.2,
       "diff": 10.9,
       "flat": false
@@ -11097,6 +11141,8 @@
      {
       "type": "LOWER_GOAL",
       "label": "목표 금액을 10% 낮추기",
+      "amount": null,
+      "detail": null,
       "probability": 49.4,
       "diff": 8.1,
       "flat": false
@@ -11104,6 +11150,8 @@
      {
       "type": "REDUCE_SAVING",
       "label": "월 저축액을 10만 원 줄이기",
+      "amount": null,
+      "detail": null,
       "probability": 40.9,
       "diff": -0.5,
       "flat": true
@@ -12936,6 +12984,8 @@
      {
       "type": "DELAY_GOAL",
       "label": "목표 시점을 1년 늦추기",
+      "amount": null,
+      "detail": null,
       "probability": 4.8,
       "diff": 4.3,
       "flat": false
@@ -12943,6 +12993,8 @@
      {
       "type": "REDUCE_VARIABLE_EXPENSE",
       "label": "변동지출을 월 10만 원 줄이기",
+      "amount": 100000,
+      "detail": null,
       "probability": 4.2,
       "diff": 3.7,
       "flat": false
@@ -12950,6 +13002,8 @@
      {
       "type": "LOWER_GOAL",
       "label": "목표 금액을 10% 낮추기",
+      "amount": null,
+      "detail": null,
       "probability": 1.1,
       "diff": 0.6,
       "flat": true
@@ -14773,6 +14827,8 @@
      {
       "type": "REDUCE_VARIABLE_EXPENSE",
       "label": "변동지출을 월 10만 원 줄이기",
+      "amount": 100000,
+      "detail": null,
       "probability": 0,
       "diff": 0,
       "flat": true
@@ -14780,6 +14836,8 @@
      {
       "type": "DELAY_GOAL",
       "label": "목표 시점을 1년 늦추기",
+      "amount": null,
+      "detail": null,
       "probability": 0,
       "diff": 0,
       "flat": true
@@ -14787,6 +14845,8 @@
      {
       "type": "LOWER_GOAL",
       "label": "목표 금액을 10% 낮추기",
+      "amount": null,
+      "detail": null,
       "probability": 0,
       "diff": 0,
       "flat": true
@@ -16680,22 +16740,28 @@
     ],
     "levers": [
      {
-      "type": "REDUCE_VARIABLE_EXPENSE",
-      "label": "변동지출을 월 10만 원 줄이기",
-      "probability": 74.4,
-      "diff": 9.6,
-      "flat": false
-     },
-     {
       "type": "DELAY_GOAL",
       "label": "목표 시점을 1년 늦추기",
+      "amount": null,
+      "detail": null,
       "probability": 74.2,
       "diff": 9.4,
       "flat": false
      },
      {
+      "type": "REDUCE_VARIABLE_EXPENSE",
+      "label": "변동지출을 월 8만 원 줄이기",
+      "amount": 80000,
+      "detail": "8만 원까지는 1만 원 줄일 때마다 약 1.1%p씩, 그다음 28만 원까지는 약 0.6%p씩 올라요",
+      "probability": 73.3,
+      "diff": 8.5,
+      "flat": false
+     },
+     {
       "type": "LOWER_GOAL",
       "label": "목표 금액을 10% 낮추기",
+      "amount": null,
+      "detail": null,
       "probability": 69.6,
       "diff": 4.8,
       "flat": false
@@ -16703,6 +16769,8 @@
      {
       "type": "REDUCE_SAVING",
       "label": "월 저축액을 10만 원 줄이기",
+      "amount": null,
+      "detail": null,
       "probability": 64.7,
       "diff": -0.2,
       "flat": true
@@ -18684,6 +18752,8 @@
      {
       "type": "DELAY_GOAL",
       "label": "목표 시점을 1년 늦추기",
+      "amount": null,
+      "detail": null,
       "probability": 94.7,
       "diff": 2.8,
       "flat": false
@@ -18691,6 +18761,8 @@
      {
       "type": "LOWER_GOAL",
       "label": "목표 금액을 10% 낮추기",
+      "amount": null,
+      "detail": null,
       "probability": 94,
       "diff": 2.1,
       "flat": false
@@ -18698,6 +18770,8 @@
      {
       "type": "REDUCE_VARIABLE_EXPENSE",
       "label": "변동지출을 월 10만 원 줄이기",
+      "amount": 100000,
+      "detail": null,
       "probability": 93.4,
       "diff": 1.5,
       "flat": true
@@ -18705,6 +18779,8 @@
      {
       "type": "REDUCE_SAVING",
       "label": "월 저축액을 10만 원 줄이기",
+      "amount": null,
+      "detail": null,
       "probability": 91.9,
       "diff": -0.1,
       "flat": true
@@ -20590,6 +20666,8 @@
      {
       "type": "REDUCE_VARIABLE_EXPENSE",
       "label": "변동지출을 월 10만 원 줄이기",
+      "amount": 100000,
+      "detail": null,
       "probability": 83.4,
       "diff": 4,
       "flat": false
@@ -20597,6 +20675,8 @@
      {
       "type": "DELAY_GOAL",
       "label": "목표 시점을 1년 늦추기",
+      "amount": null,
+      "detail": null,
       "probability": 82.6,
       "diff": 3.2,
       "flat": false
@@ -20604,6 +20684,8 @@
      {
       "type": "LOWER_GOAL",
       "label": "목표 금액을 10% 낮추기",
+      "amount": null,
+      "detail": null,
       "probability": 81.1,
       "diff": 1.7,
       "flat": true
@@ -20611,6 +20693,8 @@
      {
       "type": "REDUCE_SAVING",
       "label": "월 저축액을 10만 원 줄이기",
+      "amount": null,
+      "detail": null,
       "probability": 79.5,
       "diff": 0.1,
       "flat": true
@@ -20618,6 +20702,8 @@
      {
       "type": "EMERGENCY_FIRST",
       "label": "비상금 200만 원을 먼저 모은 뒤 적금 시작",
+      "amount": null,
+      "detail": null,
       "probability": 79.4,
       "diff": 0,
       "flat": true
