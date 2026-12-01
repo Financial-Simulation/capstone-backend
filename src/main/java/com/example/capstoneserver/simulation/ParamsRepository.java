@@ -43,6 +43,10 @@ public class ParamsRepository {
     private volatile JsonNode meta;
     /** 마지막으로 덮어쓴 한국은행 값 (받은 적 없으면 비어 있음). 결과 화면의 '금리 기준 달'에 쓴다 */
     private volatile MarketRates marketRates = MarketRates.empty();
+    /** 계산 파라미터와 금리 기준을 한 번에 읽기 위한 묶음. 한 번 읽은 값은 중간에 갱신돼도 바뀌지 않는다 */
+    private volatile Snapshot snapshot;
+
+    public record Snapshot(EngineParams params, MarketRates rates) {}
 
     public ParamsRepository(JsonMapper jsonMapper) {
         try (InputStream in = new ClassPathResource("params.json").getInputStream()) {
@@ -57,6 +61,11 @@ public class ParamsRepository {
         }
         this.engineParams = baseEngineParams;
         this.meta = baseMeta;
+        this.snapshot = new Snapshot(baseEngineParams, marketRates);
+    }
+
+    public Snapshot snapshot() {
+        return snapshot;
     }
 
     /**
@@ -77,6 +86,7 @@ public class ParamsRepository {
         this.meta = withRatesEntry(baseMeta, next, rates);
         this.marketRates = rates;
         this.engineParams = next;
+        this.snapshot = new Snapshot(next, rates);
     }
 
     /**

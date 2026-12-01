@@ -164,7 +164,7 @@ public class SimulationEngine {
         boolean netOn = st.netOn();
         int startY = pr.startYear() != null ? pr.startYear() : (netOn ? st.netcalc().startYear() : 2026);
         double g0w = su.grossY() * 1e4;
-        double ratio0 = netOn ? (g0w > 0 ? YearEndTax.takeHome(params.insurance(), g0w, YearEndTax.npsRate(startY), 1.0) / g0w : 1.0) : 1.0;
+        double ratio0 = netOn ? (g0w > 0 ? YearEndTax.takeHome(params.insurance(), g0w, YearEndTax.npsRate(startY), capScale(st, startY)) / g0w : 1.0) : 1.0;
         var rn = st.rent();
         boolean rentOn = st.rentOn() && pr.rent() > 0;
         double rent0 = rentOn ? Math.min(pr.rent(), pr.fixed()) : pr.rent();

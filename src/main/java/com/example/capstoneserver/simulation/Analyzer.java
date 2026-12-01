@@ -71,7 +71,10 @@ class Analyzer {
 
     /** R + F36 + F48 + TG(목표 시점까지: 세금·청약·연금 해지) */
     PlanRun runFull(EnginePlan plan, int seed) {
-        EngineParams params = paramsRepository.getEngineParams();
+        return runFull(plan, seed, paramsRepository.getEngineParams());
+    }
+
+    private PlanRun runFull(EnginePlan plan, int seed, EngineParams params) {
         EngineParams firstAccount = params.withoutRejoin();
         return new PlanRun(plan, run(plan, params, seed, HORIZON, true),
                 run(plan, firstAccount, seed, 36, false), run(plan, firstAccount, seed, 48, false),
@@ -85,8 +88,9 @@ class Analyzer {
     // ===== /simulate =====
 
     SimulateResponse simulate(SimulationInput input, EnginePlan plan, long seed, List<Warning> warnings) {
-        EngineParams params = paramsRepository.getEngineParams();
-        PlanRun run = runFull(plan, (int) seed);
+        var snap = paramsRepository.snapshot();
+        EngineParams params = snap.params();
+        PlanRun run = runFull(plan, (int) seed, params);
         EngineResult det = engine.simulate(plan.profile(), params, NoiseSource.zero(),
                 1, HORIZON, plan.bufferFirst(), true);
 
@@ -137,12 +141,13 @@ class Analyzer {
         return new SimulateResponse(seed, PATHS, paramsRepository.getModelVersion(), input.startMonth(), headline, goal,
                 new SimulateResponse.Deterministic(won(det.at(0, gm)), won(det.at(0, HORIZON))),
                 checkpoints, bands, new SimulateResponse.Risks(debt, policySaving), causes(run), tax(run), markers, warnings,
-                basis(params), rateScenarios(run));
+                basis(snap), rateScenarios(run));
     }
 
     /** 계산에 쓴 금리 (v1.8) */
-    private SimulateResponse.Basis basis(EngineParams params) {
-        var m = paramsRepository.getMarketRates();
+    private SimulateResponse.Basis basis(ParamsRepository.Snapshot snap) {
+        var params = snap.params();
+        var m = snap.rates();
         String month = MarketRates.latestMonth(m.deposit(), m.base(), m.generalSaving(), m.liquid(), m.overdraft());
         var st = params.stats();
         return new SimulateResponse.Basis(
