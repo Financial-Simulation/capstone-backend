@@ -31,12 +31,14 @@ import com.example.capstoneserver.simulation.engine.EngineResult.TaxItem;
 import com.example.capstoneserver.simulation.engine.NoiseSource;
 import com.example.capstoneserver.simulation.engine.SimulationEngine;
 import java.math.BigDecimal;
+import java.math.BigInteger;
 import java.text.NumberFormat;
 import java.time.YearMonth;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
+import java.util.stream.IntStream;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
@@ -461,23 +463,24 @@ class Analyzer {
 
     private List<Lever> levers(EnginePlan plan, PlanRun base, int baseHits, int seed) {
         EngineProfile pr = plan.profile();
-        record Candidate(String type, String label, EnginePlan plan) {}
+        record Candidate(String type, String label, Long amount, String detail, EnginePlan plan) {}
         record Scored(Lever lever, int diff) {}
 
         List<Candidate> candidates = new ArrayList<>();
         if (pr.variable() >= 10) {
-            candidates.add(new Candidate("REDUCE_VARIABLE_EXPENSE", "변동지출을 월 10만 원 줄이기",
-                    plan.withProfile(pr.withVariable(pr.variable() - 10))));
+            EfficientCut e = efficientCut(plan, baseHits, seed);
+            candidates.add(new Candidate("REDUCE_VARIABLE_EXPENSE", "변동지출을 월 " + e.cut() + "만 원 줄이기", won(e.cut()), e.detail(),
+                    plan.withProfile(pr.withVariable(pr.variable() - e.cut()))));
         }
         if (plan.goalMonths() + 12 <= HORIZON) {
-            candidates.add(new Candidate("DELAY_GOAL", "목표 시점을 1년 늦추기", plan.withGoalMonths(plan.goalMonths() + 12)));
+            candidates.add(new Candidate("DELAY_GOAL", "목표 시점을 1년 늦추기", null, null, plan.withGoalMonths(plan.goalMonths() + 12)));
         }
-        candidates.add(new Candidate("LOWER_GOAL", "목표 금액을 10% 낮추기", plan.withGoal(Math.round(plan.goal() * 0.9))));
+        candidates.add(new Candidate("LOWER_GOAL", "목표 금액을 10% 낮추기", null, null, plan.withGoal(Math.round(plan.goal() * 0.9))));
         if (base.main().eligible() && pr.cash0() < 200) {
-            candidates.add(new Candidate("EMERGENCY_FIRST", "비상금 200만 원을 먼저 모은 뒤 적금 시작", plan.withBufferFirst(200)));
+            candidates.add(new Candidate("EMERGENCY_FIRST", "비상금 200만 원을 먼저 모은 뒤 적금 시작", null, null, plan.withBufferFirst(200)));
         }
         if (pr.save() >= 20) {
-            candidates.add(new Candidate("REDUCE_SAVING", "월 저축액을 10만 원 줄이기",
+            candidates.add(new Candidate("REDUCE_SAVING", "월 저축액을 10만 원 줄이기", null, null,
                     plan.withProfile(pr.withSave(pr.save() - 10))));
         }
 
@@ -485,12 +488,83 @@ class Analyzer {
                 .map(c -> {
                     int hits = runMain(c.plan(), seed).hits();
                     int diff = hits - baseHits;
-                    return new Scored(new Lever(c.type(), c.label(), percent(hits, PATHS), percent(diff, PATHS),
+                    return new Scored(new Lever(c.type(), c.label(), c.amount(), c.detail(), percent(hits, PATHS), percent(diff, PATHS),
                             Math.abs(diff) < 0.02 * PATHS), diff);
                 })
                 .sorted(Comparator.comparingInt(Scored::diff).reversed())
                 .map(Scored::lever)
                 .toList();
+    }
+
+    // ===== 효율 좋은 지출 줄이기 금액 (v1.8, 11/29) =====
+    // '변동지출 10만 원' 고정 대신 입력마다 찾는다. 0~상한(변동지출의 30%, 40만 원 중 작은 쪽, 2만 원 단위 내림)을 2만 원 간격으로
+    // 계산하고, 직선 두 개로 가장 잘 맞는 꺾이는 지점(오차 제곱합 최소, 같으면 작은 금액)을 고른다. 양쪽에 점이 3개 이상.
+    // 꺾이는 지점이 분명하지 않으면(앞이 1만 원당 0.5%p 미만, 또는 뒤가 앞의 3분의 2보다 가파름) 예전처럼 10만 원.
+    // 오차 제곱합은 정수 분수로 비교한다 (기준 구현 make_analysis_golden.js efficientCut과 결과가 같게).
+
+    private static final int CUT_STEP = 2;
+    private static final double CUT_SHARE = 0.3;
+    private static final int CUT_MAX = 40;
+    private static final int CUT_MIN_RANGE = 10;
+
+    record EfficientCut(int cut, String detail) {}
+
+    EfficientCut efficientCut(EnginePlan plan, int baseHits, int seed) {
+        EngineProfile pr = plan.profile();
+        int cap = (int) (Math.floor(Math.min(pr.variable() * CUT_SHARE, CUT_MAX) / CUT_STEP) * CUT_STEP);
+        if (cap < CUT_MIN_RANGE) return new EfficientCut(10, null);   // 변동지출이 작으면 예전처럼 10만 원
+
+        // 금액마다 따로 계산해 순서와 상관없이 같은 결과 → 나란히 돌린다 (runMain은 부를 때마다 새 난수열 · 새 배열, 공유 상태 없음)
+        int[] hits = IntStream.rangeClosed(1, cap / CUT_STEP).parallel()
+                .map(i -> runMain(plan.withProfile(pr.withVariable(pr.variable() - i * CUT_STEP)), seed).hits())
+                .toArray();
+        List<int[]> pts = new ArrayList<>();
+        pts.add(new int[] {0, baseHits});
+        for (int i = 0; i < hits.length; i++) pts.add(new int[] {(i + 1) * CUT_STEP, hits[i]});
+
+        int bestI = -1;
+        BigInteger bestNum = null;
+        BigInteger bestDen = null;
+        for (int i = 2; i <= pts.size() - 3; i++) {
+            BigInteger[] l = sse(pts.subList(0, i + 1));
+            BigInteger[] r = sse(pts.subList(i, pts.size()));
+            BigInteger num = l[0].multiply(r[1]).add(r[0].multiply(l[1]));
+            BigInteger den = l[1].multiply(r[1]);
+            if (bestI < 0 || num.multiply(bestDen).compareTo(bestNum.multiply(den)) < 0) {
+                bestI = i;
+                bestNum = num;
+                bestDen = den;
+            }
+        }
+        int k = pts.get(bestI)[0];
+        int hk = pts.get(bestI)[1];
+        int hc = pts.get(pts.size() - 1)[1];
+        // 꺾이는 지점이 분명할 때만: 앞은 1만 원당 0.5%p 이상, 뒤는 앞의 3분의 2 이하로 덜 오름. 아니면 예전처럼 10만 원
+        long gainK = hk - baseHits;
+        long gainRest = hc - hk;
+        if (gainK * 200 < (long) PATHS * k || gainRest * k * 3 > gainK * (cap - k) * 2) return new EfficientCut(10, null);
+        BigDecimal before = percent(hk - baseHits, PATHS * k);
+        BigDecimal after = percent(hc - hk, PATHS * (cap - k));
+        return new EfficientCut(k, k + "만 원까지는 1만 원 줄일 때마다 약 " + before.toPlainString() + "%p씩, 그다음 "
+                + cap + "만 원까지는 약 " + after.toPlainString() + "%p씩 올라요");
+    }
+
+    /** 직선 맞춤 오차 제곱합 = [num, den] (정수) */
+    private static BigInteger[] sse(List<int[]> pts) {
+        BigInteger n = BigInteger.valueOf(pts.size());
+        BigInteger sx = BigInteger.ZERO, sy = BigInteger.ZERO, sxx = BigInteger.ZERO, sxy = BigInteger.ZERO, syy = BigInteger.ZERO;
+        for (int[] p : pts) {
+            BigInteger x = BigInteger.valueOf(p[0]);
+            BigInteger y = BigInteger.valueOf(p[1]);
+            sx = sx.add(x);
+            sy = sy.add(y);
+            sxx = sxx.add(x.multiply(x));
+            sxy = sxy.add(x.multiply(y));
+            syy = syy.add(y.multiply(y));
+        }
+        BigInteger d = n.multiply(sxx).subtract(sx.multiply(sx));
+        BigInteger c = n.multiply(sxy).subtract(sx.multiply(sy));
+        return new BigInteger[] {syy.multiply(n).multiply(d).subtract(sy.multiply(sy).multiply(d)).subtract(c.multiply(c)), n.multiply(d)};
     }
 
     // ===== 공통 =====
