@@ -11,7 +11,9 @@ public interface NoiseSource {
 
     PathNoise noise(int p, int t);
 
-    record PathNoise(double[] z1, double[] z2, double[] uOnset, double[] uDur, double[] uInvol, double[] uShock, double[] uAmt) {}
+    /** v1.8: z3(예금 가산 충격), uRate(금통위 결정), uRsz(움직임 크기)는 기존 스트림과 따로 뽑아 v1.7 난수를 바꾸지 않는다 */
+    record PathNoise(double[] z1, double[] z2, double[] uOnset, double[] uDur, double[] uInvol, double[] uShock, double[] uAmt,
+                     double[] z3, double[] uRate, double[] uRsz) {}
 
     /** engine.js의 randomNoise와 1:1. 정규분포는 짝 경로끼리 부호만 반대 (대조 변량) */
     static NoiseSource sfc32(int seed, int n) {
@@ -26,14 +28,19 @@ public interface NoiseSource {
             double[] z2 = new double[years];
             for (int j = 0; j < t; j++) z1[j] = sign * gauss(rn);
             for (int j = 0; j < years; j++) z2[j] = sign * gauss(rn);
-            return new PathNoise(z1, z2, uniform(ru, t), uniform(ru, t), uniform(ru, t), uniform(ru, t), uniform(ru, t));
+            double[] uOnset = uniform(ru, t), uDur = uniform(ru, t), uInvol = uniform(ru, t), uShock = uniform(ru, t), uAmt = uniform(ru, t);
+            Sfc32 rn3 = Sfc32.of(seed, p % half, 3);
+            Sfc32 ru4 = Sfc32.of(seed, p, 4);
+            double[] z3 = new double[t];
+            for (int j = 0; j < t; j++) z3[j] = sign * gauss(rn3);
+            return new PathNoise(z1, z2, uOnset, uDur, uInvol, uShock, uAmt, z3, uniform(ru4, t), uniform(ru4, t));
         };
     }
 
     /** 확정 계산: 실직·급전이 없고 물가·임금은 평균값으로 간다 */
     static NoiseSource zero() {
         return (p, t) -> new PathNoise(new double[t], new double[t / 12 + 1], filled(t, 1), new double[t], filled(t, 1),
-                filled(t, 1), new double[t]);
+                filled(t, 1), new double[t], new double[t], filled(t, 0.5), filled(t, 1));
     }
 
     private static double gauss(Sfc32 r) {

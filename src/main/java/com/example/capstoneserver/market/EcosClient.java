@@ -60,6 +60,28 @@ public class EcosClient implements RateSource {
         return parse(jsonMapper, body).stream().max(Comparator.comparing(MarketRates.Rate::month));
     }
 
+    /** 기준금리가 마지막으로 움직인 방향을 찾을 때 보는 기간 (2026년 기준 1년 넘게 동결된 적도 있어 넉넉히) */
+    static final int MOVE_LOOKBACK_MONTHS = 60;
+
+    @Override
+    public Optional<Integer> lastMove(EcosSeries series) {
+        YearMonth to = YearMonth.now(SEOUL);
+        String url = BASE_URL + "/" + URLEncoder.encode(apiKey, StandardCharsets.UTF_8) + "/json/kr/1/100/"
+                + series.getStatCode() + "/M/" + to.minusMonths(MOVE_LOOKBACK_MONTHS).format(YYYYMM) + "/" + to.format(YYYYMM)
+                + "/" + series.getItemCode();
+        return lastMove(parse(jsonMapper, get(url)));
+    }
+
+    /** 달 순서로 놓고 마지막으로 값이 바뀐 방향 */
+    static Optional<Integer> lastMove(List<MarketRates.Rate> rates) {
+        List<MarketRates.Rate> sorted = rates.stream().sorted(Comparator.comparing(MarketRates.Rate::month)).toList();
+        for (int i = sorted.size() - 1; i > 0; i--) {
+            int c = sorted.get(i).value().compareTo(sorted.get(i - 1).value());
+            if (c != 0) return Optional.of(c > 0 ? 1 : -1);
+        }
+        return Optional.empty();
+    }
+
     /** JVM 프록시 설정(https.proxyHost 등)이 있으면 따른다 */
     private static HttpClient httpClient() {
         HttpClient.Builder builder = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(5));

@@ -13,6 +13,7 @@ import org.springframework.stereotype.Component;
 /**
  * API 입력(원, %, YYYY-MM) → 엔진 프로필(만 원, 연 소수, 개월). 구현 명세서 2.1~2.2.
  * 세금·상품 칸: 세전 연봉(없으면 엔진이 실수령 × 12 ÷ 0.88로 추정), 월세, 무주택 세대주(기본 예), 시작 달, 상품별 월 납입.
+ * v1.8 칸: 회사 규모, 시작 연도(그해 국민연금 요율), 월세 계약 남은 개월.
  * adjustments는 PlanAdjuster가 입력에 먼저 덮어쓰므로 여기서는 입력만 본다.
  * 입력은 InputValidationService.checkRequired()를 통과한 상태여야 한다.
  */
@@ -49,7 +50,10 @@ public class ProfileMapper {
                 start.getMonthValue(),
                 input.savingPlan().policyMonthly() == null ? null : man(input.savingPlan().policyMonthly()),
                 manOrZero(input.savingPlan().housingMonthly()),
-                manOrZero(input.savingPlan().pensionMonthly()));
+                manOrZero(input.savingPlan().pensionMonthly()),
+                input.person().firmSize() == null ? null : input.person().firmSize().name(),
+                start.getYear(),
+                input.expenses().rentMonthsLeft());
 
         return new EnginePlan(profile, man(input.goal().targetAmount()),
                 months(start, input.goal().targetDate()), man(input.savingPlan().emergencyFirstAmount()));

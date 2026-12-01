@@ -9,9 +9,15 @@ package com.example.capstoneserver.simulation.engine;
  * @param matchPaid 실제 받은 지원금 (만 원)
  * @param tax       [항목][경로] 누계 (만 원). 항목 순서는 TaxItem
  * @param alloc     실제 월 배분 (만 원): 청년미래, 청약, 연금저축. 합이 저축액을 넘으면 뒤 상품을 줄인 값
+ * @param ratePath  (v1.8) 경로별 달마다 예금 금리 X (경로 × T, 연 소수). collect를 껐거나 금리 경로가 꺼져 있으면 null
  */
 public record EngineResult(double[] saved, byte[][] flags, int[] firstBrk, double[] matchPaid, double[][] tax,
-                           Allocation alloc, boolean eligible, int n, int t) {
+                           Allocation alloc, boolean eligible, int n, int t, double[] ratePath) {
+
+    /** 경로 p의 m번째 달 예금 금리 (금리 경로가 꺼져 있으면 NaN) */
+    public double rateAt(int p, int m) {
+        return ratePath == null ? Double.NaN : ratePath[p * t + m];
+    }
 
     public enum Flag {
         UNEMP, OVERDRAFT, BRK1_SP, BRK1_GEN, BRK_G, MATURE1, LIMIT, REJOIN, C1_SP, C1_UNEMP, C1_SHOCK, C1_DEFICIT,

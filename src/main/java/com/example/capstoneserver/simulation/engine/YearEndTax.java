@@ -76,8 +76,31 @@ final class YearEndTax {
 
     /** 연간 4대보험 본인부담 근사: 일한 달의 평균 월급 × 요율 → {국민연금, 건강·장기요양·고용} (원) */
     static double[] insurance(Insurance ins, double yearGross, double months) {
+        return insurance(ins, yearGross, months, ins.nps(), 1.0);
+    }
+
+    /** (v1.8) 그해 국민연금 본인 요율 npsRate, 기준소득월액 상·하한의 2026년 대비 배수 capScale */
+    static double[] insurance(Insurance ins, double yearGross, double months, double npsRate, double capScale) {
         double m = months > 0 ? yearGross / Math.max(months, 1) : 0;
-        double nps = months > 0 ? Math.min(Math.max(m, ins.npsFloor()), ins.npsCap()) * ins.nps() * months : 0;
+        double nps = months > 0 ? Math.min(Math.max(m, ins.npsFloor() * capScale), ins.npsCap() * capScale) * npsRate * months : 0;
         return new double[] {nps, m * (ins.health() * (1 + ins.ltc()) + ins.employ()) * months};
+    }
+
+    /**
+     * 국민연금 보험료율 본인 몫 (국민연금법 개정, 2026.1 시행): 2026년 4.75%부터 매년 0.25%p 올라 2033년 6.5%.
+     * 건강보험 7.19%는 2027년 동결이 결정됐고 그 뒤는 정해진 값이 없어 그대로 둔다.
+     */
+    private static final double[] NPS_SCHEDULE = {0.0475, 0.050, 0.0525, 0.055, 0.0575, 0.060, 0.0625, 0.065};
+
+    static double npsRate(int year) {
+        int y = Math.min(Math.max(year, 2026), 2033);
+        return NPS_SCHEDULE[y - 2026];
+    }
+
+    /** 세전 연봉(원) → 1년 실수령(원): 4대보험 본인부담과 소득세·지방소득세(상품·월세 없이)를 뺀 금액 */
+    static double takeHome(Insurance ins, double gross, double npsRate, double capScale) {
+        if (!(gross > 0)) return 0;
+        double[] i = insurance(ins, gross, 12, npsRate, capScale);
+        return gross - i[0] - i[1] - payable(decided(gross, i[0], i[1], 0, 0, 0, true));
     }
 }

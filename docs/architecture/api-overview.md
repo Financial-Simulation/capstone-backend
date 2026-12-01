@@ -1,6 +1,6 @@
 # API 구조 개요
 
-> 기준: 2026-10-08 개편 (계산 엔진 v1.6, 설계 보고서 2026-10-07), 2026-11-02 v1.7 세금 모듈 추가 ([[tax-module-v1.7/decision]])
+> 기준: 2026-10-08 개편 (계산 엔진 v1.6, 설계 보고서 2026-10-07), 2026-11-02 v1.7 세금 모듈 추가 ([[tax-module-v1.7/decision]]), 2026-11-29 v1.8 현실 반영 ([[realism-v1.8/decision]])
 > 상세 필드·예시는 노션 「선빈 api 명세서」가 원본이다. 이 문서는 한눈에 보기용.
 
 ## 핵심 원칙
@@ -10,18 +10,18 @@
 3. **비교는 같은 seed로 함께 계산한다** (보고서 6.4 공통 난수). 따로 계산한 결과끼리 비교하지 않는다.
 4. **계산은 백엔드 엔진 한 곳에서만** 한다. 프론트는 표시용 합계만.
 
-## 엔드포인트 (13개)
+## 엔드포인트 (16개)
 
 | 메서드 | 경로 | 처리 | 목표 응답 | 역할 |
 |---|---|---|---|---|
 | POST | `/api/inputs/validate` | 동기 | — | 입력 단계별 검사. 오류·경고·확정 합계 (저장 없음) |
 | POST | `/api/loans/repayment-preview` | 동기 | — | 대출 한 건의 월 상환액 (`LoanCalculator` 공유) |
-| POST | `/api/simulate` | 동기 | 1초 | 기본 결과: 확률·범위·위험·원인·확정 계산·첫 문장. `adjustments`(선택)를 주면 바꾼 계획으로 |
+| POST | `/api/simulate` | 동기 | 1초 | 기본 결과: 확률·범위·위험·원인·확정 계산·첫 문장, 계산에 쓴 금리(`basis`)·금리 시나리오(`rateScenarios`, v1.8). `adjustments`(선택)를 주면 바꾼 계획으로 |
 | POST | `/api/simulate/story` | 동기 | — | 미래 다시 보기: 최상·중간·최악 경로 하나씩의 월별 기록과 사건. `adjustments`(선택) |
 | POST | `/api/benefits` | 동기 | — | 받을 수 있는 혜택: 청년 정책 판정(`benefits.json`) + 받으면 목표 달성 가능성 변화. `eligibility`(선택 질문 답) |
 | POST | `/api/simulate/preview` | 동기 | 1초 | 조절 막대: 지금 계획 vs 바꾼 계획 1개 |
 | POST | `/api/compare` | 동기 | 3초 | 지금 계획 + 비교 계획 1~3개, 짝지은 검정 |
-| POST | `/api/reverse` | 동기 | 3초 | 역산(필요 지출 조정·저축액·기간), 비상금 전략, 개선 포인트 |
+| POST | `/api/reverse` | 동기 | 3초 | 역산(필요 지출 조정·저축액·기간), 비상금 전략, 개선 포인트 (변동지출은 입력마다 효율 좋은 금액, v1.8) |
 | POST | `/api/robust` | 비동기 | — | 가정 60가지 × 2,000경로 작업 시작 (202) |
 | GET | `/api/robust/{jobId}` | 동기 | — | 진행률·결과 (10분 보관) |
 | POST | `/api/allocations/recommend` | 동기 | — | 자산 쪼개기: 청년미래·청약·연금저축 배분 추천 (v1.7) |
@@ -29,6 +29,7 @@
 | GET | `/api/meta` | 동기 | 즉시 | 파라미터 20개 + 근거 등급·출처 (FR-10), 비운 칸 기본 금리(`defaultRates`) |
 | GET | `/api/events/presets` | 동기 | 즉시 | 예정된 일 프리셋 5종 |
 | GET | `/api/examples` | 동기 | 즉시 | S1~S4 예시 입력, S4는 혜택 질문 답 포함 (프론트 상수로 대체 가능) |
+| POST | `/api/market/refresh` | 동기 | — | 데모용 금리 '지금 갱신': ECOS에서 바로 다시 받음, 1분에 한 번 (v1.8) |
 
 ## 흐름
 
@@ -66,5 +67,5 @@ Controller ── 요청 형식만 (@Valid: input 존재·계획 목록 등). �
       ├ ProfileMapper ── 단위 변환 (원 → 만 원, % → 소수)
       ├ Engine ── 월별 14단계 (보고서 6.1), 파이썬 기준 구현 kernel.py를 Java로 이식
       ├ LoanCalculator ── 상환 4종 (repayment-preview와 공유)
-      └ ParamsRepository ── params.json (배포 전 고정, 읽기 전용)
+      └ ParamsRepository ── params.json + ECOS로 받은 금리 (메모리에만, [[market-rates/decision]])
 ```

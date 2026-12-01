@@ -117,6 +117,78 @@ class MarketRateServiceTest {
         assertThat(RateDefaults.forMeta().asOf()).isNull();
     }
 
+    @Test
+    void 기준금리와_예금_금리를_받으면_금리_경로_출발점이_바뀐다() {
+        Map<EcosSeries, MarketRates.Rate> values = new EnumMap<>(OCTOBER);
+        values.put(EcosSeries.BASE_RATE, rate("3.00", "2026-10"));
+        values.put(EcosSeries.DEPOSIT, rate("3.21", "2026-10"));
+        service(source(true, values, 1)).refresh();
+
+        EngineParams.Rates r = params.getEngineParams().stats().rates();
+        assertThat(r.b0()).isEqualTo(0.03);
+        assertThat(r.x0()).isEqualTo(0.0321);
+        assertThat(r.dir0()).isEqualTo(1);
+        // 금리 경로 말고 다른 v1.8 값은 params.json 그대로
+        assertThat(params.getEngineParams().stats().netcalc()).isSameAs(params.getBaseEngineParams().stats().netcalc());
+        assertThat(params.getMarketRates().deposit()).isEqualTo(rate("3.21", "2026-10"));
+    }
+
+    @Test
+    void 기준금리나_예금_금리_하나라도_없으면_금리_경로_출발점은_params_json_값() {
+        Map<EcosSeries, MarketRates.Rate> values = new EnumMap<>(OCTOBER);
+        values.put(EcosSeries.BASE_RATE, rate("3.00", "2026-10"));   // 예금 금리는 못 받음
+        service(source(true, values, 1)).refresh();
+
+        EngineParams.Rates base = params.getBaseEngineParams().stats().rates();
+        EngineParams.Rates r = params.getEngineParams().stats().rates();
+        assertThat(r.b0()).isEqualTo(base.b0());
+        assertThat(r.x0()).isEqualTo(base.x0());
+        assertThat(params.getEngineParams().stats().liquid().annualRate()).isEqualTo(0.0081);   // 상품 금리는 그대로 덮어씀
+    }
+
+    @Test
+    void 지금_갱신은_1분에_한_번만_받는다() {
+        java.util.concurrent.atomic.AtomicInteger calls = new java.util.concurrent.atomic.AtomicInteger();
+        RateSource inner = source(true, OCTOBER);
+        RateSource counting = new RateSource() {
+            @Override
+            public boolean enabled() {
+                return true;
+            }
+
+            @Override
+            public Optional<MarketRates.Rate> latest(EcosSeries series) {
+                calls.incrementAndGet();
+                return inner.latest(series);
+            }
+        };
+        MarketRateService service = service(counting);
+        java.time.Instant t0 = java.time.Instant.parse("2026-12-04T05:00:00Z");
+        service.setClock(java.time.Clock.fixed(t0, java.time.ZoneOffset.UTC));
+
+        MarketRateService.RefreshResult first = service.refreshNow();
+        assertThat(first.refreshed()).isTrue();
+        assertThat(first.asOf()).isEqualTo("2026-10");
+        assertThat(first.message()).contains("2026년 10월");
+        int afterFirst = calls.get();
+
+        assertThat(service.refreshNow().refreshed()).isFalse();             // 1분 안에 다시 누름
+        assertThat(calls.get()).isEqualTo(afterFirst);
+
+        service.setClock(java.time.Clock.fixed(t0.plusSeconds(61), java.time.ZoneOffset.UTC));
+        MarketRateService.RefreshResult again = service.refreshNow();
+        assertThat(again.refreshed()).isTrue();
+        assertThat(again.message()).contains("이미 한국은행 최신 값");
+    }
+
+    @Test
+    void 키가_없으면_지금_갱신도_받지_않는다() {
+        MarketRateService.RefreshResult r = service(source(false, OCTOBER)).refreshNow();
+        assertThat(r.enabled()).isFalse();
+        assertThat(r.refreshed()).isFalse();
+        assertThat(params.getEngineParams()).isSameAs(params.getBaseEngineParams());
+    }
+
     private MarketRateService service(RateSource source) {
         return new MarketRateService(source, params);
     }
@@ -133,6 +205,27 @@ class MarketRateServiceTest {
             public Optional<MarketRates.Rate> latest(EcosSeries series) {
                 if (!values.containsKey(series)) throw new IllegalStateException("ECOS 연결 실패");
                 return Optional.of(values.get(series));
+            }
+        };
+    }
+
+    /** 기준금리 마지막 움직임 방향까지 돌려주는 가짜 ECOS */
+    private static RateSource source(boolean enabled, Map<EcosSeries, MarketRates.Rate> values, int lastMove) {
+        RateSource inner = source(enabled, values);
+        return new RateSource() {
+            @Override
+            public boolean enabled() {
+                return inner.enabled();
+            }
+
+            @Override
+            public Optional<MarketRates.Rate> latest(EcosSeries series) {
+                return inner.latest(series);
+            }
+
+            @Override
+            public Optional<Integer> lastMove(EcosSeries series) {
+                return Optional.of(lastMove);
             }
         };
     }
