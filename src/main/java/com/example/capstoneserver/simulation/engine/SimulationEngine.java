@@ -415,7 +415,9 @@ public class SimulationEngine {
                 if (t == nextRenew) {
                     rentN += 1;
                     double market = rent0 * rentMk;
+                    double previousRent = rentCur;
                     rentCur = rentN % 2 == 1 ? Math.min(market, rentCur * (1 + rn.renewCap())) : market;   // 첫 갱신은 5% 상한, 그다음은 새 계약
+                    if (su.taxOn()) acc[2] += rentCur - previousRent;
                     nextRenew += rn.termM();
                 }
                 living = ((pr.fixed() - rent0 + pr.variable() + extraFixed) * cum + lifestyle) * (1 - cut) + rentCur;
