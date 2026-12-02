@@ -7,6 +7,7 @@
 | 폴더 | 내용 |
 |---|---|
 | `architecture/` | API 전체 구조, 공통 규칙 요약 |
+| `reports/` | 운영 데이터 분석 보고서. 예: [CI/CD·AI 리뷰 분석 (2026-12)](reports/cicd-ai-review-2026-12.md) |
 | `tasks/<작업명>/` | 작업 단위 기록. `decision.md`(무엇을 왜 결정했나) · `context.md`(배경·관련 자료) · `checklist.md`(남은 일) · `setup-*.md`(따라 하는 설정 순서) |
 
 ## 작업 목록
