@@ -18,7 +18,7 @@ import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
-/** 리포트 데이터 조립 (FR-11). 새 계산은 없고 /simulate·/reverse·/compare 결과를 한 번에 묶는다. */
+/** 리포트 데이터 조립 (FR-11). 새 계산은 없고 /simulate·/reverse(levers만)·/compare 결과를 한 번에 묶는다. */
 @Service
 @RequiredArgsConstructor
 public class ReportService {
@@ -32,11 +32,11 @@ public class ReportService {
 
     public ReportResponse report(SimulationInput input, List<PlanSpec> plans, Long seed) {
         SimulateResponse sim = simulationService.simulate(input, seed);
-        ReverseResponse rev = simulationService.reverse(input, null, seed);
+        List<ReverseResponse.Lever> all = simulationService.levers(input, seed);
         List<CompareResponse.Plan> comparison = plans == null || plans.isEmpty()
                 ? List.of()
                 : simulationService.compare(input, plans, seed).plans();
-        List<ReverseResponse.Lever> levers = rev.levers().subList(0, Math.min(TOP_LEVERS, rev.levers().size()));
+        List<ReverseResponse.Lever> levers = all.subList(0, Math.min(TOP_LEVERS, all.size()));
         String now = LocalDateTime.now(ZoneId.of("Asia/Seoul")).truncatedTo(ChronoUnit.SECONDS)
                 .format(DateTimeFormatter.ISO_LOCAL_DATE_TIME);
 

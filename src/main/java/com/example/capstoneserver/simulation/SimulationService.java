@@ -132,6 +132,12 @@ public class SimulationService {
                 targetProbability == null ? DEFAULT_TARGET : targetProbability);
     }
 
+    /** 개선 포인트만 (리포트용). /reverse의 levers와 같은 값이다 */
+    public List<ReverseResponse.Lever> levers(SimulationInput input, Long seed) {
+        inputValidationService.checkRequired(input);
+        return analyzer.levers(profileMapper.toPlan(input), seedOf(seed));
+    }
+
     /**
      * 검사와 변환만 먼저 해 둔다. 오류는 작업을 등록하기 전에 400으로 돌려보내야 하고,
      * 작업에는 원본 입력 대신 계산에 필요한 값만 넘긴다.

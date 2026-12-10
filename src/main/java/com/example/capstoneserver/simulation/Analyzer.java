@@ -407,6 +407,13 @@ class Analyzer {
                 levers(plan, base, baseHits, seed));
     }
 
+    /** 리포트용: /reverse의 levers와 같은 값. 리포트는 levers만 쓰므로 나머지 탐색(절감액 · 저축액 격자 · 비상금 전략)을 건너뛴다 */
+    List<Lever> levers(EnginePlan plan, long seedValue) {
+        int seed = (int) seedValue;
+        PlanRun base = runMain(plan, seed);
+        return levers(plan, base, base.hits(), seed);
+    }
+
     private VariableExpenseCut requiredCut(EnginePlan plan, int baseHits, double tau, int seed) {
         EngineProfile pr = plan.profile();
         double limit = Math.min(pr.variable(), 60);
