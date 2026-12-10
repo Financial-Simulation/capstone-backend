@@ -28,6 +28,10 @@ const ENDPOINTS = [
     ] } },
   { key: 'reverse', label: 'POST /api/reverse', targetMs: 3000,
     path: '/api/reverse', body: { input: s1, targetProbability: 70.0 } },
+  { key: 'reports', label: 'POST /api/reports (계획 1개)', targetMs: null,
+    path: '/api/reports', body: { input: s1, plans: [
+      { name: '변동지출 10만 원 줄이기', adjustments: { monthlyVariableExpense: 850000 } },
+    ] } },
   { key: 'recommend', label: 'POST /api/allocations/recommend', targetMs: null, heavy: true,
     path: '/api/allocations/recommend', body: { input: s1 } },
 ];
