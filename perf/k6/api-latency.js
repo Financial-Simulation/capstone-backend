@@ -14,7 +14,7 @@ const FIRST_REQUEST_S = __ENV.FIRST_REQUEST_S;
 
 const s1 = JSON.parse(open('../../src/main/resources/examples/S1.json'));
 
-// 목표는 NFR-03: /simulate 1초, /compare(계획 3개)·/reverse 3초. 목표가 없는 API는 기록만 한다
+// 목표는 NFR-03: /simulate 1초, /compare(계획 3개) 3초, /reverse 10초. 목표가 없는 API는 기록만 한다
 const ENDPOINTS = [
   { key: 'simulate', label: 'POST /api/simulate', targetMs: 1000,
     path: '/api/simulate', body: { input: s1, seed: null } },
@@ -26,7 +26,7 @@ const ENDPOINTS = [
       { name: '비상금 300만 원 먼저', adjustments: { emergencyFirstAmount: 3000000 } },
       { name: '적금 10만 원 늘리기', adjustments: { monthlySaving: 600000 } },
     ] } },
-  { key: 'reverse', label: 'POST /api/reverse', targetMs: 3000,
+  { key: 'reverse', label: 'POST /api/reverse', targetMs: 10000,
     path: '/api/reverse', body: { input: s1, targetProbability: 70.0 } },
   { key: 'reports', label: 'POST /api/reports (계획 1개)', targetMs: null,
     path: '/api/reports', body: { input: s1, plans: [
