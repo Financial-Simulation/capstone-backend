@@ -1,13 +1,9 @@
 name: AI Review
 
-# PR 변경분을 OpenRouter의 여러 모델과 Google Gemini가 병렬로 리뷰해 비교 댓글 하나로 남긴다. 참고용이며 PR을 막지 않는다.
+# Gemini 코드 리뷰와 러너 내부 설계 검토 메모를 PR 댓글 하나에 남긴다.
 # 필요한 설정 (Settings → Secrets and variables → Actions)
-#   Secrets:   OPENROUTER_API_KEY  OpenRouter에서 만든 키
-#              GEMINI_API_KEY      Google AI Studio에서 만든 키
-#   Variables: AI_REVIEW_MODELS    (선택) JSON 배열 또는 쉼표 구분 OpenRouter 모델 목록, 최대 4개
-#              GEMINI_MODEL        (선택) 기본 gemini-3.6-flash
-#              예: ["openai/gpt-4.1-mini","anthropic/claude-3.7-sonnet"]
-#              AI_REVIEW_MODEL도 기존 단일 모델 설정으로 계속 사용할 수 있다
+#   Secret:   GEMINI_API_KEY  Google AI Studio에서 만든 키
+#   Variable: GEMINI_MODEL    (선택) 기본 gemini-3.6-flash
 on:
   pull_request:
     types: [opened, synchronize, reopened, ready_for_review]
@@ -26,26 +22,57 @@ jobs:
     # 초안 PR과 포크에서 온 PR(시크릿을 못 읽음)은 건너뛴다
     if: github.event.pull_request.draft == false && github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
-    timeout-minutes: 20   # 모델 1회 최대 5분 × 재시도
+    timeout-minutes: 27   # 러너 내 RAG와 기존 API 리뷰의 시간 한도를 각각 둔다
     steps:
       - uses: actions/checkout@v5
         with:
           fetch-depth: 0
+          persist-credentials: false
 
-      - name: Review with OpenRouter and Gemini
+      - name: Review with Gemini
+        id: gemini
         continue-on-error: true   # 리뷰가 실패해도 PR 체크는 초록불
+        timeout-minutes: 20
         env:
-          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+          # OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+          # AI_REVIEW_MODELS: ${{ vars.AI_REVIEW_MODELS }}
+          # AI_REVIEW_MODEL: ${{ vars.AI_REVIEW_MODEL }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-          AI_REVIEW_MODELS: ${{ vars.AI_REVIEW_MODELS }}
-          AI_REVIEW_MODEL: ${{ vars.AI_REVIEW_MODEL }}
           GEMINI_MODEL: ${{ vars.GEMINI_MODEL }}
           GEMINI_THINKING_LEVEL: ${{ vars.GEMINI_THINKING_LEVEL || 'low' }}
-          GH_TOKEN: ${{ github.token }}
           PR_NUMBER: ${{ github.event.pull_request.number }}
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
           # 제목·본문은 run에 직접 넣지 않고 환경 변수로 넘긴다 (명령 주입 방지)
           PR_TITLE: ${{ github.event.pull_request.title }}
           PR_BODY: ${{ github.event.pull_request.body }}
-        run: python3 scripts/ai-review/review.py
+        run: AI_REVIEW_DRAFT_DIR="$RUNNER_TEMP/review-design" python3 scripts/ai-review/review.py
+
+      - name: Cross-check Gemini findings on the runner
+        if: steps.gemini.outputs.has_findings == 'true'
+        continue-on-error: true
+        timeout-minutes: 5
+        run: |
+          work="$RUNNER_TEMP/review-design"
+          curl --proto '=https' -fsSL --max-time 60 -o "$work/llama.tar.gz" \
+            https://github.com/ggml-org/llama.cpp/releases/download/b11429/llama-b11429-bin-ubuntu-x64.tar.gz
+          curl --proto '=https' -fsSL --max-time 130 -o "$work/model.gguf" \
+            https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct-GGUF/resolve/main/qwen2.5-1.5b-instruct-q4_k_m.gguf
+          cd "$work"
+          sha256sum -c <<'HASHES'
+          f6d25dde8f51133143d1453da4fd5f73b145127177612a283bf7995957af3392  llama.tar.gz
+          6a1a2eb6d15622bf3c96857206351ba97e1af16c30d7a74ee38970e434e9407e  model.gguf
+          HASHES
+          mkdir llama
+          tar -xzf llama.tar.gz -C llama
+          binary=$(find "$work/llama" -type f -name llama-completion -print -quit)
+          test -x "$binary"
+          cd "$GITHUB_WORKSPACE"
+          python3 scripts/ai-review/local_design_review.py "$work" "$binary" "$work/model.gguf"
+
+      - name: Publish PR review comment
+        if: ${{ !cancelled() }}
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 scripts/ai-review/review.py --publish "$RUNNER_TEMP/review-design"

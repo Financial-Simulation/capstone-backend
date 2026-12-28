@@ -9,8 +9,10 @@
 표준 라이브러리만 쓴다.
 """
 import fnmatch
+from html import escape
 import json
 import os
+from pathlib import Path
 import re
 import subprocess
 from collections import Counter
@@ -18,6 +20,7 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 import sys
 import time
 import urllib.error
+from urllib.parse import quote
 import urllib.request
 
 MARKER = "<!-- ai-review -->"
@@ -428,6 +431,49 @@ def notice(msg):
             f.write(f"{msg}\n")
 
 
+def publish_draft(directory):
+    draft_file = directory / "draft.json"
+    if not draft_file.is_file():
+        return
+    draft = json.loads(draft_file.read_text(encoding="utf-8"))
+    body = draft["body"]
+    checks_file = directory / "checks.json"
+    if checks_file.is_file():
+        checks = json.loads(checks_file.read_text(encoding="utf-8"))
+        if checks:
+            body += "\n\n" + render_cross_checks(draft, checks)
+    publish_comment(draft["repo"], draft["pr"], body)
+
+
+def render_cross_checks(draft, checks):
+    server = os.environ.get("GITHUB_SERVER_URL", "https://github.com")
+    root = f"{server}/{draft['repo']}/blob"
+    lines = ["<details><summary>설계 기록과 코드 교차 검토</summary>", "",
+             "로컬 검토 결과입니다. Gemini 지적은 위에 원문으로 남아 있습니다.", ""]
+    for check in checks:
+        claim = escape(check["claim"]).replace("@", "&#64;")
+        path, line = check["path"], check["line"]
+        lines.extend([f"**{check['label']}** · `{path}:{line}`", "", f"<pre>{claim}</pre>", ""])
+        if check["code"]:
+            source, number = check["code"]
+            excerpt = escape(check["quote"]).replace("@", "&#64;")
+            lines.extend([f"[현재 코드 원문]({root}/{draft['head']}/{quote(source)}#L{number})",
+                          f"<pre>{excerpt}</pre>", ""])
+        for record in check["records"]:
+            source = record["path"]
+            span = f"L{record['first']}-L{record['last']}"
+            lines.append(f"- [설계 기록 `{source}#{span}`]({root}/{draft['base']}/{quote(source)}#{span})")
+        lines.append("")
+    return "\n".join([*lines, "</details>"])
+
+
+def publish_comment(repo, pr, body):
+    try:
+        post_comment(repo, pr, body)
+    except subprocess.CalledProcessError as error:
+        notice(f"댓글 작성 실패: {error.stderr[:300]}")
+
+
 def main():
     base = os.environ.get("BASE_SHA", "origin/main")
     head = os.environ.get("HEAD_SHA", "HEAD")
@@ -470,7 +516,7 @@ def main():
         return
 
     try:
-        models = configured_models()
+        models = configured_models() if openrouter_key else []
     except ValueError as e:
         notice(f"AI 리뷰 설정 오류 (PR에는 영향 없음): {e}")
         return
@@ -489,6 +535,7 @@ def main():
         return
 
     extra = []
+    repo, pr = os.environ["GITHUB_REPOSITORY"], os.environ["PR_NUMBER"]
     if golden_changed:
         extra.append(
             "> **정답 파일이 바뀌었습니다:** " + ", ".join(f"`{n}`" for n in golden_changed)
@@ -507,6 +554,12 @@ def main():
                      + "\n".join(lines) + "\n</details>")
 
     short = head[:7] if len(head) >= 7 else head
+    review_title = (
+        f"AI 코드 리뷰 비교 ({len(results)}개 모델, 커밋 `{short}`)"
+        if len(results) > 1 else f"AI 코드 리뷰 (커밋 `{short}`)"
+    )
+    configured_providers = ((openrouter_key, "OpenRouter"), (gemini_key, "Google Gemini API"))
+    providers = " · ".join(name for key, name in configured_providers if key)
     comparison_rows = []
     for result in results:
         if "review" in result:
@@ -531,22 +584,37 @@ def main():
 
     body = "\n\n".join([
         MARKER,
-        f"## AI 코드 리뷰 비교 ({len(results)}개 모델, 커밋 `{short}`)",
+        f"## {review_title}",
         "| 모델 | 결과 |\n|---|---|\n" + "\n".join(comparison_rows),
         *extra,
         "\n\n".join(reviews),
         "---",
         "<sub>참고용 자동 리뷰입니다. 틀릴 수 있으니 확인 후 반영하고, 머지 판단은 사람이 합니다. "
-        "변경분은 OpenRouter와 Google Gemini API의 선택 모델 제공자들로 전송됩니다. 각 서비스의 데이터 처리 정책과 과금 조건을 확인하세요. "
+        f"변경분 전송 API: {providers}. 각 서비스의 데이터 처리 정책과 과금 조건을 확인하세요. "
         f"시스템 설명: `{ctx_source}` · 설정: `scripts/ai-review/review.py`</sub>",
     ])
 
-    repo, pr = os.environ["GITHUB_REPOSITORY"], os.environ["PR_NUMBER"]
-    try:
-        post_comment(repo, pr, body)
-    except subprocess.CalledProcessError as e:
-        notice(f"댓글 작성 실패: {e.stderr[:300]}")
+    draft_dir = os.environ.get("AI_REVIEW_DRAFT_DIR")
+    if draft_dir:
+        from local_design_review import parse_findings
+
+        findings = [finding for result in succeeded if result["model"].startswith("Google Gemini API (")
+                    for finding in parse_findings(result["review"])]
+        directory = Path(draft_dir)
+        directory.mkdir(parents=True, exist_ok=True)
+        draft = {"repo": repo, "pr": pr, "body": body, "changed": changed, "findings": findings,
+                 "base": sh("git", "rev-parse", base).strip(), "head": sh("git", "rev-parse", head).strip()}
+        (directory / "draft.json").write_text(json.dumps(draft, ensure_ascii=False), encoding="utf-8")
+        if output := os.environ.get("GITHUB_OUTPUT"):
+            with open(output, "a", encoding="utf-8") as file:
+                file.write(f"has_findings={str(bool(findings)).lower()}\n")
+        return
+
+    publish_comment(repo, pr, body)
 
 
 if __name__ == "__main__":
-    main()
+    if len(sys.argv) == 3 and sys.argv[1] == "--publish":
+        publish_draft(Path(sys.argv[2]))
+    else:
+        main()
