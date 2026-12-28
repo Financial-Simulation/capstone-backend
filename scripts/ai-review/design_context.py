@@ -70,33 +70,16 @@ def split_sections(path, text):
         yield Section(path, heading, first, number, "\n".join(lines).rstrip())
 
 
-def diff_keywords(diff, title):
-    """문서 전용 PR에는 별도 설계 문서를 붙이지 않는다."""
-    query = Counter()
-    include = False
-    for line in diff.splitlines():
-        if line.startswith("diff --git "):
-            path = line.rsplit(" b/", 1)[-1].removesuffix('"')
-            include = not path.startswith("docs/") and not path.lower().endswith((".md", ".txt"))
-            if include:
-                query.update(tokens(PurePosixPath(path).stem))
-        elif include and line.startswith(("+", "-")) and not line.startswith(("+++", "---")):
-            query.update(tokens(line[1:]))
-    if query:
-        query.update(tokens(title[:500]))
-    return query
-
-
-def collect_design_context(run, base, changed, diff, title, system_path):
-    query = diff_keywords(diff, title)
+def find_design_records(run, base, changed, finding):
+    query = Counter(tokens(finding))
     if not query:
         return []
-    paths = run("git", "ls-tree", "-r", "--name-only", base, "--", "docs").splitlines()
-    excluded = {*changed, system_path}
+    paths = run("ls-tree", "-r", "--name-only", base, "--", "docs").splitlines()
+    excluded = set(changed)
     sections = []
     for path in paths:
         if path not in excluded and DOCUMENT.fullmatch(path):
-            text = run("git", "show", f"{base}:{path}")[:MAX_DOCUMENT_CHARS]
+            text = run("show", f"{base}:{path}")[:MAX_DOCUMENT_CHARS]
             sections.extend(split_sections(path, text))
     if not sections:
         return []

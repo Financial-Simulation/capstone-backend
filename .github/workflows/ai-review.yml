@@ -22,26 +22,36 @@ jobs:
     # 초안 PR과 포크에서 온 PR(시크릿을 못 읽음)은 건너뛴다
     if: github.event.pull_request.draft == false && github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
-    timeout-minutes: 25   # 러너 내 RAG와 기존 API 리뷰의 시간 한도를 각각 둔다
+    timeout-minutes: 27   # 러너 내 RAG와 기존 API 리뷰의 시간 한도를 각각 둔다
     steps:
       - uses: actions/checkout@v5
         with:
           fetch-depth: 0
           persist-credentials: false
 
-      - name: Retrieve design records on the runner
-        id: design
-        continue-on-error: true
+      - name: Review with Gemini
+        id: gemini
+        continue-on-error: true   # 리뷰가 실패해도 PR 체크는 초록불
+        timeout-minutes: 20
         env:
+          # OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+          # AI_REVIEW_MODELS: ${{ vars.AI_REVIEW_MODELS }}
+          # AI_REVIEW_MODEL: ${{ vars.AI_REVIEW_MODEL }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_MODEL: ${{ vars.GEMINI_MODEL }}
+          GEMINI_THINKING_LEVEL: ${{ vars.GEMINI_THINKING_LEVEL || 'low' }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          # 제목·본문은 run에 직접 넣지 않고 환경 변수로 넘긴다 (명령 주입 방지)
           PR_TITLE: ${{ github.event.pull_request.title }}
-        run: python3 scripts/ai-review/local_design_review.py prepare "$RUNNER_TEMP/review-design"
+          PR_BODY: ${{ github.event.pull_request.body }}
+        run: AI_REVIEW_DRAFT_DIR="$RUNNER_TEMP/review-design" python3 scripts/ai-review/review.py
 
-      - name: Generate a local design review note
-        if: steps.design.outputs.has_sources == 'true'
+      - name: Cross-check Gemini findings on the runner
+        if: steps.gemini.outputs.has_findings == 'true'
         continue-on-error: true
-        timeout-minutes: 4
+        timeout-minutes: 5
         run: |
           work="$RUNNER_TEMP/review-design"
           curl --proto '=https' -fsSL --max-time 60 -o "$work/llama.tar.gz" \
@@ -58,23 +68,11 @@ jobs:
           binary=$(find "$work/llama" -type f -name llama-completion -print -quit)
           test -x "$binary"
           cd "$GITHUB_WORKSPACE"
-          python3 scripts/ai-review/local_design_review.py infer "$work" "$binary" "$work/model.gguf"
+          python3 scripts/ai-review/local_design_review.py "$work" "$binary" "$work/model.gguf"
 
-      - name: Review with Gemini
-        continue-on-error: true   # 리뷰가 실패해도 PR 체크는 초록불
-        timeout-minutes: 20
+      - name: Publish PR review comment
+        if: ${{ !cancelled() }}
+        continue-on-error: true
         env:
-          # OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
-          # AI_REVIEW_MODELS: ${{ vars.AI_REVIEW_MODELS }}
-          # AI_REVIEW_MODEL: ${{ vars.AI_REVIEW_MODEL }}
-          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-          GEMINI_MODEL: ${{ vars.GEMINI_MODEL }}
-          GEMINI_THINKING_LEVEL: ${{ vars.GEMINI_THINKING_LEVEL || 'low' }}
           GH_TOKEN: ${{ github.token }}
-          PR_NUMBER: ${{ github.event.pull_request.number }}
-          BASE_SHA: ${{ github.event.pull_request.base.sha }}
-          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
-          # 제목·본문은 run에 직접 넣지 않고 환경 변수로 넘긴다 (명령 주입 방지)
-          PR_TITLE: ${{ github.event.pull_request.title }}
-          PR_BODY: ${{ github.event.pull_request.body }}
-        run: python3 scripts/ai-review/review.py
+        run: python3 scripts/ai-review/review.py --publish "$RUNNER_TEMP/review-design"

@@ -431,35 +431,47 @@ def notice(msg):
             f.write(f"{msg}\n")
 
 
-def local_design_comment(repo):
-    """Load the runner-only result for the GitHub comment, after external model calls have finished."""
-    runner_temp = os.environ.get("RUNNER_TEMP")
-    if not runner_temp:
-        return ""
-    report_file = Path(runner_temp) / "review-design" / "report.json"
+def publish_draft(directory):
+    draft_file = directory / "draft.json"
+    if not draft_file.is_file():
+        return
+    draft = json.loads(draft_file.read_text(encoding="utf-8"))
+    body = draft["body"]
+    checks_file = directory / "checks.json"
+    if checks_file.is_file():
+        checks = json.loads(checks_file.read_text(encoding="utf-8"))
+        if checks:
+            body += "\n\n" + render_cross_checks(draft, checks)
+    publish_comment(draft["repo"], draft["pr"], body)
+
+
+def render_cross_checks(draft, checks):
+    server = os.environ.get("GITHUB_SERVER_URL", "https://github.com")
+    root = f"{server}/{draft['repo']}/blob"
+    lines = ["<details><summary>설계 기록과 코드 교차 검토</summary>", "",
+             "로컬 검토 결과입니다. Gemini 지적은 위에 원문으로 남아 있습니다.", ""]
+    for check in checks:
+        claim = escape(check["claim"]).replace("@", "&#64;")
+        path, line = check["path"], check["line"]
+        lines.extend([f"**{check['label']}** · `{path}:{line}`", "", f"<pre>{claim}</pre>", ""])
+        if check["code"]:
+            source, number = check["code"]
+            excerpt = escape(check["quote"]).replace("@", "&#64;")
+            lines.extend([f"[현재 코드 원문]({root}/{draft['head']}/{quote(source)}#L{number})",
+                          f"<pre>{excerpt}</pre>", ""])
+        for record in check["records"]:
+            source = record["path"]
+            span = f"L{record['first']}-L{record['last']}"
+            lines.append(f"- [설계 기록 `{source}#{span}`]({root}/{draft['base']}/{quote(source)}#{span})")
+        lines.append("")
+    return "\n".join([*lines, "</details>"])
+
+
+def publish_comment(repo, pr, body):
     try:
-        report = json.loads(report_file.read_text(encoding="utf-8"))
-        if not re.fullmatch(r"[a-f0-9]{40}", report["base"]) or not report["references"]:
-            return ""
-        server = os.environ.get("GITHUB_SERVER_URL", "https://github.com")
-        lines = []
-        for i, ref in enumerate(report["references"], 1):
-            path, first, last = ref["path"], int(ref["first"]), int(ref["last"])
-            if not re.fullmatch(r"docs/[\w./-]+\.md", path) or not 0 < first <= last:
-                continue
-            span = f"L{first}-L{last}"
-            url = f"{server}/{repo}/blob/{report['base']}/{quote(path)}#{span}"
-            lines.append(f"- D{i} [`{path}#{span}`]({url})")
-        if not lines:
-            return ""
-        brief = report.get("brief") or ""
-        summary = "<details><summary>러너에서 검색한 설계 기록</summary>\n\n"
-        if brief:
-            safe = escape(brief[:900]).replace("@", "&#64;")
-            summary += f"러너 내부 모델의 참고 메모\n\n<pre>{safe}</pre>\n\n"
-        return summary + "\n".join(lines) + "\n</details>"
-    except (OSError, ValueError, KeyError, TypeError):
-        return ""
+        post_comment(repo, pr, body)
+    except subprocess.CalledProcessError as error:
+        notice(f"댓글 작성 실패: {error.stderr[:300]}")
 
 
 def main():
@@ -524,8 +536,6 @@ def main():
 
     extra = []
     repo, pr = os.environ["GITHUB_REPOSITORY"], os.environ["PR_NUMBER"]
-    if design_comment := local_design_comment(repo):
-        extra.append(design_comment)
     if golden_changed:
         extra.append(
             "> **정답 파일이 바뀌었습니다:** " + ", ".join(f"`{n}`" for n in golden_changed)
@@ -584,11 +594,27 @@ def main():
         f"시스템 설명: `{ctx_source}` · 설정: `scripts/ai-review/review.py`</sub>",
     ])
 
-    try:
-        post_comment(repo, pr, body)
-    except subprocess.CalledProcessError as e:
-        notice(f"댓글 작성 실패: {e.stderr[:300]}")
+    draft_dir = os.environ.get("AI_REVIEW_DRAFT_DIR")
+    if draft_dir:
+        from local_design_review import parse_findings
+
+        findings = [finding for result in succeeded if result["model"].startswith("Google Gemini API (")
+                    for finding in parse_findings(result["review"])]
+        directory = Path(draft_dir)
+        directory.mkdir(parents=True, exist_ok=True)
+        draft = {"repo": repo, "pr": pr, "body": body, "changed": changed, "findings": findings,
+                 "base": sh("git", "rev-parse", base).strip(), "head": sh("git", "rev-parse", head).strip()}
+        (directory / "draft.json").write_text(json.dumps(draft, ensure_ascii=False), encoding="utf-8")
+        if output := os.environ.get("GITHUB_OUTPUT"):
+            with open(output, "a", encoding="utf-8") as file:
+                file.write(f"has_findings={str(bool(findings)).lower()}\n")
+        return
+
+    publish_comment(repo, pr, body)
 
 
 if __name__ == "__main__":
-    main()
+    if len(sys.argv) == 3 and sys.argv[1] == "--publish":
+        publish_draft(Path(sys.argv[2]))
+    else:
+        main()
