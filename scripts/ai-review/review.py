@@ -9,8 +9,10 @@
 표준 라이브러리만 쓴다.
 """
 import fnmatch
+from html import escape
 import json
 import os
+from pathlib import Path
 import re
 import subprocess
 from collections import Counter
@@ -18,6 +20,7 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 import sys
 import time
 import urllib.error
+from urllib.parse import quote
 import urllib.request
 
 MARKER = "<!-- ai-review -->"
@@ -428,6 +431,37 @@ def notice(msg):
             f.write(f"{msg}\n")
 
 
+def local_design_comment(repo):
+    """Load the runner-only result for the GitHub comment, after external model calls have finished."""
+    runner_temp = os.environ.get("RUNNER_TEMP")
+    if not runner_temp:
+        return ""
+    report_file = Path(runner_temp) / "review-design" / "report.json"
+    try:
+        report = json.loads(report_file.read_text(encoding="utf-8"))
+        if not re.fullmatch(r"[a-f0-9]{40}", report["base"]) or not report["references"]:
+            return ""
+        server = os.environ.get("GITHUB_SERVER_URL", "https://github.com")
+        lines = []
+        for i, ref in enumerate(report["references"], 1):
+            path, first, last = ref["path"], int(ref["first"]), int(ref["last"])
+            if not re.fullmatch(r"docs/[\w./-]+\.md", path) or not 0 < first <= last:
+                continue
+            span = f"L{first}-L{last}"
+            url = f"{server}/{repo}/blob/{report['base']}/{quote(path)}#{span}"
+            lines.append(f"- D{i} [`{path}#{span}`]({url})")
+        if not lines:
+            return ""
+        brief = report.get("brief") or ""
+        summary = "<details><summary>러너에서 검색한 설계 기록</summary>\n\n"
+        if brief:
+            safe = escape(brief[:900]).replace("@", "&#64;")
+            summary += f"러너 내부 모델의 참고 메모\n\n<pre>{safe}</pre>\n\n"
+        return summary + "\n".join(lines) + "\n</details>"
+    except (OSError, ValueError, KeyError, TypeError):
+        return ""
+
+
 def main():
     base = os.environ.get("BASE_SHA", "origin/main")
     head = os.environ.get("HEAD_SHA", "HEAD")
@@ -470,7 +504,7 @@ def main():
         return
 
     try:
-        models = configured_models()
+        models = configured_models() if openrouter_key else []
     except ValueError as e:
         notice(f"AI 리뷰 설정 오류 (PR에는 영향 없음): {e}")
         return
@@ -489,6 +523,9 @@ def main():
         return
 
     extra = []
+    repo, pr = os.environ["GITHUB_REPOSITORY"], os.environ["PR_NUMBER"]
+    if design_comment := local_design_comment(repo):
+        extra.append(design_comment)
     if golden_changed:
         extra.append(
             "> **정답 파일이 바뀌었습니다:** " + ", ".join(f"`{n}`" for n in golden_changed)
@@ -507,6 +544,12 @@ def main():
                      + "\n".join(lines) + "\n</details>")
 
     short = head[:7] if len(head) >= 7 else head
+    review_title = (
+        f"AI 코드 리뷰 비교 ({len(results)}개 모델, 커밋 `{short}`)"
+        if len(results) > 1 else f"AI 코드 리뷰 (커밋 `{short}`)"
+    )
+    configured_providers = ((openrouter_key, "OpenRouter"), (gemini_key, "Google Gemini API"))
+    providers = " · ".join(name for key, name in configured_providers if key)
     comparison_rows = []
     for result in results:
         if "review" in result:
@@ -531,17 +574,16 @@ def main():
 
     body = "\n\n".join([
         MARKER,
-        f"## AI 코드 리뷰 비교 ({len(results)}개 모델, 커밋 `{short}`)",
+        f"## {review_title}",
         "| 모델 | 결과 |\n|---|---|\n" + "\n".join(comparison_rows),
         *extra,
         "\n\n".join(reviews),
         "---",
         "<sub>참고용 자동 리뷰입니다. 틀릴 수 있으니 확인 후 반영하고, 머지 판단은 사람이 합니다. "
-        "변경분은 OpenRouter와 Google Gemini API의 선택 모델 제공자들로 전송됩니다. 각 서비스의 데이터 처리 정책과 과금 조건을 확인하세요. "
+        f"변경분 전송 API: {providers}. 각 서비스의 데이터 처리 정책과 과금 조건을 확인하세요. "
         f"시스템 설명: `{ctx_source}` · 설정: `scripts/ai-review/review.py`</sub>",
     ])
 
-    repo, pr = os.environ["GITHUB_REPOSITORY"], os.environ["PR_NUMBER"]
     try:
         post_comment(repo, pr, body)
     except subprocess.CalledProcessError as e:
